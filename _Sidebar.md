@@ -4,10 +4,10 @@
 ### 📚 1. Lecture Notes
 * [Chapter 1: Introduction to ROS](Chapter-1)
 * [Chapter 2: Foundation](Chapter-2)
-* [Chapter 3: Basic Concepts](Chapter-3)
-* [Chapter 4: TF and Simulation](Chapter-4)
-* [Chapter 5: Autonomous Navigation](Chapter-5)
-* [Chapter 6: Embedded Robotics](Chapter-6)
+* [Chapter 3: Basic Concepts](Chapter-3)..in progress
+* [Chapter 4: TF and Simulation](Chapter-4)..in progress
+* [Chapter 5: Autonomous Navigation](Chapter-5)..in progress
+* [Chapter 6: Embedded Robotics](Chapter-6)..in progress
 ---
 ### 💻 2. Lab Activity
 
