@@ -230,7 +230,7 @@ With VS Code connected to Ubuntu:
 
    * **Python** (by Microsoft)
 
-   * **ROS** (by Microsoft)
+   * **Robotics Developer Environment** (by Ranch Hand Robotics LLC)
 
    * **C/C++** (by Microsoft)
 
