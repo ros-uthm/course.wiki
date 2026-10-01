@@ -124,7 +124,7 @@ wslinfo --networking-mode
 
 ```
 
-*(Expected output: `mirrored`)*
+*(Expected output: `mirrored`. If you receive a `nat`, don't worry; just leave it as it is.)*
 
 ### Fix B: Force Mesa Software Rendering for Gazebo & RViz2
 
