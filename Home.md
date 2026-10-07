@@ -44,7 +44,8 @@ This course does not have a final exam. The continuous assessment is distributed
 ---
 
 ## 💻 2. Lab Activity
->>Will be released during the lab session
+* [Lab Activity 1: The Robotics Workstation Foundation (Dual-Boot & micro-ROS Setup)](Lab-Activity-1)
+
 ---
 
 ## 📖 3. References List
