@@ -14,4 +14,4 @@
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
 
 ---
-### 🚀 3. Group Project
+
