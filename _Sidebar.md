@@ -9,9 +9,7 @@
 * [Chapter 5: Autonomous Navigation](Chapter-5)..in progress
 * [Chapter 6: Embedded Robotics](Chapter-6)..in progress
 ---
----
 ### 💻 2. Lab Activity
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
 
----
 
