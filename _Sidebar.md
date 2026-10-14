@@ -12,4 +12,3 @@
 ### 💻 2. Lab Activity
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
 
-
