@@ -10,7 +10,7 @@ Here are the steps to install the script in Autodesk Fusion
 * **Step 3**: Open Autodesk Fusion and press *Shift+S*, this will show the Scripts and Add-Ins like shown below
 
 <p align="center">
-  <img src="https://github.com/runtimerobotics/fusion360-urdf-ros2/img/scripts_ui.png" alt="Scripts and Add-Ins UI">
+  <img src="https://github.com/ros-uthm/fusion360-urdf-ros2/img/scripts_ui.png" alt="Scripts and Add-Ins UI">
 </p>
 
 Click on the *Green +* icon and choose Script or add-in from device. This will show a an open file dialog option to select the extracted script folder as shown below. 
