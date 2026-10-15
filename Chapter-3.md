@@ -60,7 +60,7 @@ When working with ROS 2, it’s common to use multiple workspaces layered on top
 - **Reproducibility:** Students can experiment without breaking the base ROS 2 environment.  
 - **Flexibility:** Multiple overlays can be stacked for different projects.  
 
->For more details, see the **[ROS 2 Jazzy Tutorials on Workspaces](https://docs.ros.org/en/jazzy/Tutorials/Workspace/Creating-A-Workspace.html)**.
+>For more details, see the **[ROS 2 Jazzy Tutorials on Workspaces](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html)**.
 
 ## 3.2 Client Libraries
 Client libraries provide APIs that allow you to write ROS 2 nodes and implement concepts such as topics, services, and actions without needing to interact directly with the complex underlying communication middleware (such as DDS).
