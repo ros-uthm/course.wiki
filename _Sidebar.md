@@ -11,4 +11,6 @@
 ---
 ### 💻 2. Lab Activity
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
-
+---
+### 📖 3. Extra Guide
+* [Guide 1: Simple Mobile Robot Design in Autodesk Fusion to ROS2 Simulation](https://github.com/ros-uthm/fusion-urdf-ros2)
