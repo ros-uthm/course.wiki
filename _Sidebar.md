@@ -14,3 +14,4 @@
 ---
 ### 📖 3. Extra Guide
 * [Guide 1: Simple Mobile Robot Design in Autodesk Fusion to ROS2 Simulation](https://github.com/ros-uthm/fusion-urdf-ros2)
+* [Guide 2: Autodesk Fusion - Design Keyboard Shortcut](https://damassets.autodesk.net/content/dam/autodesk/images/autodesk-fusion-shorcuts-deskmat-1.png)
