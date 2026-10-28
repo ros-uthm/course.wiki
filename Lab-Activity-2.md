@@ -1,6 +1,6 @@
 # Mobile Robot Status & Visual Indication System (ROS2 Topic)
 
-## 1. Overview & Learning Objectives
+## 1. Overview
 
 | Domain | Taxonomy Level | Assessment Focus | Marks | Weightage | 
 | ----- | ----- | ----- | ----- | ----- | 
@@ -9,7 +9,7 @@
 | **Affective** | **A3 (Valuing)** | Quality and neatness of technical report (including full source code attachments), submission timeliness, and work ethics | 4 | 2% | 
 | **Grand Total** |  |  | **18** | **9%** | 
 
-### Educational Goal
+### Learning Objectives
 
 To develop practical mechanism proficiency (P4) in creating a multi-node ROS 2 pub/sub communication pipeline for mobile robot condition monitoring, critically deconstruct standard ROS 2 coding patterns and executor behaviors (C4), and demonstrate professional valuation through neat technical documentation, complete source code attachment, punctual submission, and professional ethics (A3).
 
