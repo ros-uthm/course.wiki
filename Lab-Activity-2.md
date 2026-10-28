@@ -184,11 +184,11 @@ class StatusLEDMonitor(Node):
 
 ### 4.1 Cognitive Marking Rubric (C4: 4 Marks / 2%)
 
-| Question | Unsatisfactory (0 Marks) | Partially Competent (1 Mark) | Fully Analytical & Accurate (2 Marks) |
-| :--- | :--- | :--- | :--- |
-| **Q1: Publisher Execution Pattern [C4]** | Irrelevant answer or incorrect explanation. | States that 'it lags' or 'causes delay' without mentioning executor/thread blocking. | Accurately explains thread-blocking and executor event starvation. |
-| **Q2: Subscriber Execution & Error Analysis [C4]** | Fails to explain the mechanism. | Mentions that it runs in the background but fails to explain the event loop/executor interaction. | Clearly links create_timer to the non-blocking wait-set/event-dispatch mechanism handled by rclpy.spin(). |
-| **Total** | | | **/4** |
+| Question | Unsatisfactory (0 Marks) | Partially Competent (1 Mark) | Fully Analytical & Accurate (2 Marks) | Score |
+| :--- | :--- | :--- | :--- | :---: |
+| **Q1: Publisher Execution Pattern [C4]** | Irrelevant answer or incorrect explanation. | States that 'it lags' or 'causes delay' without mentioning executor/thread blocking. | Accurately explains thread-blocking and executor event starvation. | /2 |
+| **Q2: Subscriber Execution & Error Analysis [C4]** | Fails to explain the mechanism. | Mentions that it runs in the background but fails to explain the event loop/executor interaction. | Clearly links create_timer to the non-blocking wait-set/event-dispatch mechanism handled by rclpy.spin(). | /2 |
+| **Total** | | | | **/4** |
 
 ---
 
