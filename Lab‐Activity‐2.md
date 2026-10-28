@@ -1,4 +1,4 @@
-# Mobile Robot Status & Visual Indication System (ROS 2 Topics)
+# Mobile Robot Status & Visual Indication System (ROS2 Topic)
 
 ## 1. Overview & Learning Objectives
 
