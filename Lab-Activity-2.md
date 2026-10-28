@@ -229,7 +229,7 @@ Before submitting your lab report, verify that your document contains the follow
 - [ ] **Part B Answers:**
   - [ ] Complete answers to Question 1 (Publisher Pattern Analysis).
   - [ ] Complete answers to Question 2 (Subscriber Lifecycle & Queue Analysis).
-- [ ] **Complete Source Code Attached with essential comments:**
+- [ ] **Source Code Attached with essential comments:**
   - [ ] Complete `robot_state_publisher.py`.
   - [ ] Complete `status_led_monitor.py`.
   - [ ] Complete `setup.py`.
