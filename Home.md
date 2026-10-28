@@ -45,6 +45,7 @@ This course does not have a final exam. The continuous assessment is distributed
 
 ## 💻 2. Lab Activity
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
+* [Lab Activity 2: ROS2 Topic](Lab-Activity-2)
 
 ---
 
