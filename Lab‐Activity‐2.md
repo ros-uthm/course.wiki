@@ -1,4 +1,4 @@
-# Lab Activity 2: Mobile Robot Status & Visual Indication System (ROS 2 Topics)
+# Mobile Robot Status & Visual Indication System (ROS 2 Topics)
 
 ## 1. Overview & Learning Objectives
 
