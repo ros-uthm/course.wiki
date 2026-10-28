@@ -38,18 +38,12 @@ In autonomous mobile robotics, onboard subsystems regularly broadcast condition 
 ### 3.1 Step-by-Step Practical Tasks
 
 #### Step 1: Overlay Workspace & Package Initialization
-1. Create and navigate into an overlay workspace directory structure named `~/lab2_ws/src`:
-   ```bash
-   mkdir -p ~/lab2_ws/src
-   cd ~/lab2_ws/src
-   ```
-2. Create a new ROS 2 Python package named `robot_status_indicator` with `rclpy` and `std_msgs` dependencies:
-   ```bash
-   ros2 pkg create --build-type ament_python robot_status_indicator --dependencies rclpy std_msgs
-   ```
+1. Create and navigate into an overlay workspace directory structure named `~/lab2_ws/src`.
+
+2. Create a new ROS 2 Python package named `robot_status_indicator` with `rclpy` and `std_msgs` dependencies.
 
 #### Step 2: Publisher Node Implementation (`robot_state_publisher.py`)
-1. In `~/lab2_ws/src/robot_status_indicator/robot_status_indicator/`, create `robot_state_publisher.py`.
+1. Execute VSCode in the package folder and in the `robot_status_indicator/robot_status_indicator/` folder, create a `robot_state_publisher.py` file.
 2. Implement a node class named `RobotStatePublisher` inheriting from `rclpy.node.Node`:
    * Periodically publish status messages to the topic `/robot_condition` at **5 Hz** (timer period = $0.2\text{ s}$).
    * Publish a formatted string matching: `"STATE:<MODE>,BATT:<VOLTAGE>V"`.
