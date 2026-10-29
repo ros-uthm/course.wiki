@@ -95,7 +95,7 @@ In autonomous mobile robotics, onboard subsystems regularly broadcast condition 
 
 ### 3.2 Psychomotor Marking Rubric (P4: 10 Marks / 5%)
 
-| Evaluation Criterion | Poor (0–1 Mark) | Developing (2 Marks) | Competent (3 Marks) | Excellent (4–5 Marks) | Score |
+| Evaluation Criterion | Poor | Developing | Competent | Excellent  | Score |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **1. Workspace Setup & Build Configuration** | Fails to create overlay workspace or package; missing dependencies. | Workspace created but `colcon build` fails; syntax errors in `setup.py`. | Builds with minor warnings; package structure correct. | Clean overlay workspace (`~/lab2_ws/src`), proper `rclpy` and `std_msgs` dependencies, clean `colcon build`, and workspace sourced correctly. **(3M)** |/3 |
 | **2. Publisher Implementation** | Node does not run; no publisher instantiated. | Publishes data, but wrong topic, static rate, or invalid message format. | Publishes to `/robot_condition` at approximately 5 Hz with minor string format defects. | Accurate 5 Hz publishing (`0.2 s` timer), correct formatted string (`STATE:<MODE>,BATT:<V>V`), dynamic battery discharge simulation, and mode cycling. **(2M)** |/2 |
