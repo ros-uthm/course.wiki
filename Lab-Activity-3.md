@@ -399,12 +399,9 @@ Lab3_AE240001.pdf
 
 ## Post-Laboratory Questions
 
-1. Explain the differences between Topics, Services, and Actions in ROS 2.
-2. Why are Actions preferred over Services for long-running robotic tasks?
-3. Explain the role of Parameters in ROS 2 applications.
-4. What advantages do Launch Files provide in robotic software development?
-5. Give one example of a robotic application that uses Topics, Services, Actions, and Parameters together.
-6. Explain how Launch Files improve the deployment of complex robotic systems.
+1. Compare Topics, Services and Actions in terms of communication model, response behaviour and suitable use cases. Provide one example application for each.
+
+2. A warehouse robot consists of sensor nodes, navigation nodes, obstacle avoidance nodes, and battery monitoring nodes. Explain how Topics, Services, Actions, Parameters and Launch Files work together in this system.
 
 ---
 
@@ -427,8 +424,8 @@ Lab3_AE240001.pdf
 
 | Criteria | Excellent | Good | Satisfactory | Weak | Marks |
 |-----------|-----------|-----------|-----------|-----------|-----------|
-| Analysis and Discussion | Clearly explains differences between Topics, Services, Actions and Parameters with appropriate examples | Good explanation with minor inaccuracies | Basic explanation with limited analysis | Minimal or incorrect explanation | 2 |
-| Post-Laboratory Questions | All questions answered with accurate technical reasoning | Most questions answered correctly | Partial answers | Incomplete or incorrect answers | 2 |
+| Analysis of Topics, Services and Actions | Clearly compares communication mechanisms, use cases, advantages and limitations with appropriate examples | Good comparison with minor inaccuracies | Basic comparison with limited analysis | Minimal or incorrect comparison | 2 |
+| Analysis of ROS 2 System Integration | Clearly explains how Services, Actions, Parameters and Launch Files work together in a robotic application with appropriate justification | Good explanation with minor omissions | Basic explanation with limited justification | Minimal or incorrect explanation | 2 |
 
 **Subtotal: 4 Marks (2%)**
 
