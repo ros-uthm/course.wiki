@@ -30,7 +30,7 @@ These concepts are essential for developing modular, configurable, and scalable 
 
 ## Pre-Laboratory Tasks
 
-Before attending the laboratory session, answer the following questions.
+Before attending the laboratory session, you must know the answers to the following questions.
 
 ### Task 1
 
