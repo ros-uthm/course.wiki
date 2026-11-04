@@ -1,4 +1,4 @@
-# ROS 2 Communication Mechanisms Using Turtlesim
+# ROS2 Communication Mechanisms
 
 ## Course Information
 
@@ -6,7 +6,7 @@
 |--------|--------|
 | Course | BEE41603 Robot Operating System |
 | Lab Activity | 3 |
-| Topic | ROS 2 Communication Mechanisms |
+| Topic | ROS2 Communication Mechanisms |
 | Platform | Windows 11 + WSL2 + ROS 2 Jazzy |
 | Simulation Tool | Turtlesim |
 | Duration | 3 Hours |
