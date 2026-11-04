@@ -5,8 +5,6 @@
 | Item | Details |
 |--------|--------|
 | Course | BEE41603 Robot Operating System |
-| Lab Activity | 3 |
-| Topic | ROS2 Communication Mechanisms |
 | Platform | Windows 11 + WSL2 + ROS 2 Jazzy |
 | Simulation Tool | Turtlesim |
 | Duration | 3 Hours |
