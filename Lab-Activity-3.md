@@ -628,7 +628,7 @@ Submit a single PDF report containing:
    - Action execution
    - Parameter modification
    - Launch file execution
-3. Answers to all Analysis Questions.
+3. Answers to all Questions in Parts A- F.
 4. Launch file source code.
 
 ---
