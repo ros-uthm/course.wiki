@@ -47,6 +47,7 @@ This course does not have a final exam. The continuous assessment is distributed
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
 * [Lab Activity 2: ROS2 Topic](Lab-Activity-2)
 * [Lab Activity 3: ROS2 Communication Mechanisms](Lab-Activity-3)
+* [Lab Activity 4: TF2, URDF and Gazebo Simulation](Lab-Activity-4)
 
 ---
 
