@@ -1119,7 +1119,6 @@ In this section 4.3, you learned that:
 - ros2_control provides a standard framework for robot controllers.
 - Simulation reduces development risk before deployment to real hardware.
 ---
-
 ## 🤖 4.4 Example: Building a 2WD Differential Drive Robot Step‑by‑Step
 
 In this complete example, we will set up the simulation environment, write the physical blueprint for a 2-Wheel Drive (2WD) robot equipped with a LiDAR sensor, and launch a multi-terminal simulation to manually drive it.
