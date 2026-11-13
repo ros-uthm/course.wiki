@@ -6,8 +6,9 @@
 * [Chapter 2: Foundation](Chapter-2)
 * [Chapter 3: Basic Concepts](Chapter-3)
 * [Chapter 4: TF and Simulation](Chapter-4)
-* [Chapter 5: Autonomous Navigation](Chapter-5)..in progress
-* [Chapter 6: Embedded Robotics](Chapter-6)..in progress
+* [Chapter 5: Autonomous Navigation](Chapter-5)
+* [Chapter 6: Robot Manipulation](Chapter-6)
+* [Chapter 7: Embedded Robotics](Chapter-7)
 ---
 ### 💻 2. Lab Activity
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
