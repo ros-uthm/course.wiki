@@ -1,4 +1,5 @@
-# 5.1 Introduction to Autonomous Navigation
+# Autonomous Navigation
+# 5.1 Introduction
 
 ## Learning Outcomes
 
