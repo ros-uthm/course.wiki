@@ -2,7 +2,7 @@
 
 While high-level algorithms like Navigation2 run on powerful computers, the actual movement of a robot relies on low-level hardware — motors, encoders, and embedded microcontrollers. This chapter bridges the gap between the ROS 2 software stack and the physical world by introducing micro-ROS, enabling microcontrollers to act as first-class ROS 2 nodes.
 
-## 6.1 Introduction to [micro-ROS](https://micro.vulcanexus.org)
+## 7.1 Introduction to [micro-ROS](https://micro.vulcanexus.org)
 
 ### Why ROS 2 on [Microcontrollers](https://micro.vulcanexus.org/docs/overview/hardware)?
 
@@ -24,7 +24,7 @@ Because the MCU is running a lightweight client, it cannot directly participate 
 
 * * * * *
 
-## 6.2 Hardware and Software Setup
+## 7.2 Hardware and Software Setup
 
 ### Hardware: The ESP32
 
@@ -59,7 +59,7 @@ source install/setup.bash
 
 * * * * *
 
-## 6.3 micro-ROS Architecture
+## 7.3 micro-ROS Architecture
 
 The architecture consists of three core components:
 
@@ -75,7 +75,7 @@ The architecture consists of three core components:
 
 * * * * *
 
-## 6.4 First Example: Publisher on ESP32
+## 7.4 First Example: Publisher on ESP32
 
 **Goal:** Configure the ESP32 to publish digital sensor data (e.g., a button state or basic IMU flag) to a ROS 2 topic.
 
@@ -147,7 +147,7 @@ ros2 topic echo /esp32_data
 
 * * * * *
 
-## 6.5 Example: Subscriber on ESP32
+## 7.5 Example: Subscriber on ESP32
 
 **Goal:** Allow the ESP32 to receive velocity commands (`/cmd_vel`) from ROS 2 to eventually drive motors.
 
@@ -211,7 +211,7 @@ This node now actively listens for the same `geometry_msgs/msg/Twist` commands g
 
 * * * * *
 
-## 6.6 Integration with ROS 2 Control + Nav2
+## 7.6 Integration with ROS 2 Control + Nav2
 
 To build a complete autonomous system, the ESP32 must interface directly with the high-level ROS 2 stack we explored in previous chapters.
 
@@ -223,7 +223,7 @@ To build a complete autonomous system, the ESP32 must interface directly with th
 
 * * * * *
 
-## 6.7 Case Study: 2WD Robot with ESP32
+## 7.7 Case Study: 2WD Robot with ESP32
 
 Let's look at the physical architecture of moving the Chapter 4 & 5 2WD robot from Gazebo to the real world.
 
@@ -241,7 +241,7 @@ Let's look at the physical architecture of moving the Chapter 4 & 5 2WD robot fr
 
 * * * * *
 
-## 6.8 Troubleshooting
+## 7.8 Troubleshooting
 
 Working with embedded systems introduces hardware-level bugs. Here are the most common issues:
 
@@ -279,7 +279,7 @@ Always verify the connection chain:
 
 * * * * *
 
-## 6.9 Future Applications in Commercial Mobile and Manipulation Robotics
+## 7.9 Future Applications in Commercial Mobile and Manipulation Robotics
 
 While our examples have focused on an ESP32 controlling a simple 2WD robot, micro-ROS is rapidly transitioning from academic labs into enterprise deployments. By enabling microcontrollers to participate natively in the DDS network, micro-ROS is fundamentally changing how commercial robots are designed, moving the industry away from centralized monoliths toward modular, distributed architectures.
 
