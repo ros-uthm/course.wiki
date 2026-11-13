@@ -46,53 +46,485 @@ Yaw increases **counter‑clockwise** when viewed from above; in ENU, zero yaw p
 
 ---
 
-
 ## 4.2 Unified Robot Description Format (URDF)
 
-Before simulation, ROS 2 needs to know the robot’s structure, joints, and physical properties. The **URDF** is an XML format for representing a robot model.
+Before a robot can be visualised in RViz, simulated in Gazebo, or controlled using ROS 2, the system must understand the robot's physical structure. ROS 2 uses the **Unified Robot Description Format (URDF)** to describe how a robot is built.
 
-### 🔹 Key URDF Tags
+URDF is an XML-based format used to define:
 
-| Tag        | Description |
-|------------|-------------|
-| `<robot>`  | Root element encapsulating the entire robot model. |
-| `<link>`   | Defines a rigid body (visual geometry, collision geometry, inertial properties). |
-| `<joint>`  | Defines the kinematic/dynamic connection between two links. |
-| `<material>` | Defines color and texture of visual elements. |
+- Robot bodies (links)
+- Connections between bodies (joints)
+- Visual appearance
+- Collision geometry
+- Physical properties such as mass and inertia
 
-## Joint Types
-
-In URDF, joints define how two links are connected and how they can move relative to each other.
-
-- **fixed**  
-  The child link is rigidly attached to the parent link.  
-  *Example: caster wheel permanently attached to chassis.*
-
-- **continuous**  
-  A hinge joint that rotates along an axis with no upper or lower limits.  
-  *Ideal for wheels.*
-
-- **revolute**  
-  A hinge joint that rotates along an axis but has strict limits.  
-  *Example: robotic elbow.*
-
-- **prismatic**  
-  A sliding joint that moves along an axis with limits.  
-  *Example: linear actuator.*
+Think of URDF as the robot's digital blueprint.
 
 ---
 
-## Xacro (XML Macros)
+### Why Do We Need URDF?
 
-Writing raw URDF can be repetitive and difficult to maintain. **Xacro** is a macro language for URDF that makes robot descriptions more modular and reusable.
+Imagine a mobile robot equipped with:
 
-### 🔹 Features
-- Use **variables** and **constants**  
-- Perform **mathematical expressions**  
-- Define **reusable macros** (e.g., a generic wheel definition)  
-- Simplify large URDF files by reducing duplication  
+- A chassis
+- Two drive wheels
+- A caster wheel
+- A LiDAR sensor
 
-### 🔹 Example
+ROS 2 needs to know:
+
+- Where each component is located
+- How components are connected
+- Which parts can move
+- Which parts remain fixed
+
+Without a robot description, ROS 2 cannot construct the TF tree required for visualisation, simulation, navigation, or manipulation.
+
+The typical workflow is:
+
+```text
+Robot Design
+      ↓
+URDF / Xacro
+      ↓
+Robot State Publisher
+      ↓
+TF Tree
+      ↓
+RViz / Gazebo
+      ↓
+Navigation & Control
+```
+
+---
+
+## 4.2.1 A Robot Is a Tree Structure
+
+One of the most important concepts in robotics is that a robot is represented as a **tree structure**.
+
+In a tree:
+
+- There is exactly one root link.
+- Every other link has exactly one parent.
+- Connections are defined through joints.
+- Circular relationships are not allowed.
+
+Example:
+
+```text
+base_link
+├── left_wheel_link
+├── right_wheel_link
+├── caster_wheel_link
+└── lidar_link
+```
+
+In this robot:
+
+- `base_link` is the root.
+- All other links are children.
+- Joints connect each child to its parent.
+
+This structure is similar to the TF tree discussed in Section 4.1.
+
+---
+
+## 4.2.2 Links: The Building Blocks of a Robot
+
+A **link** represents a rigid body.
+
+Examples:
+
+- Robot chassis
+- Wheel
+- Camera
+- LiDAR
+- Robotic arm segment
+
+Each physical component is represented by a unique link.
+
+Example:
+
+```xml
+<link name="base_link">
+</link>
+```
+
+A robot may contain many links:
+
+```text
+base_link
+left_wheel_link
+right_wheel_link
+camera_link
+laser_frame
+```
+
+### Root Link
+
+The highest-level link in the robot is called the **root link**.
+
+Characteristics:
+
+- Has no parent joint.
+- Serves as the reference body.
+- Usually represents the robot chassis.
+
+For most mobile robots:
+
+```text
+base_link
+```
+
+acts as the root link.
+
+---
+
+## 4.2.3 Joints: Connecting Links Together
+
+Links alone do not create a robot.
+
+Links must be connected using **joints**.
+
+A joint defines:
+
+1. Parent link
+2. Child link
+3. Relative position
+4. Relative orientation
+5. Allowed motion
+
+Example:
+
+```text
+base_link
+    │
+wheel_joint
+    │
+left_wheel_link
+```
+
+Example URDF:
+
+```xml
+<joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+</joint>
+```
+
+Notice that:
+
+- `base_link` is the parent.
+- `left_wheel_link` is the child.
+
+The parent-child relationship creates the robot hierarchy.
+
+---
+
+## 4.2.4 Understanding Parent and Child Links
+
+Consider a LiDAR mounted on top of a robot.
+
+```text
+base_link
+    │
+laser_joint
+    │
+laser_frame
+```
+
+The robot body supports the LiDAR.
+
+Therefore:
+
+```xml
+<parent link="base_link"/>
+<child link="laser_frame"/>
+```
+
+Reversing the relationship would imply that the robot body is attached to the LiDAR, which does not match the physical structure of the robot.
+
+A useful rule is:
+
+> The parent link is usually the component supporting the child link.
+
+---
+
+## 4.2.5 Common Joint Types
+
+Different robot components require different types of joints.
+
+### Fixed Joint
+
+No movement is allowed.
+
+```text
+base_link
+    │
+fixed_joint
+    │
+laser_frame
+```
+
+Typical applications:
+
+- LiDAR
+- Camera
+- IMU
+- Robot chassis components
+
+```xml
+<joint name="laser_joint" type="fixed">
+```
+
+---
+
+### Continuous Joint
+
+Unlimited rotational movement.
+
+```text
+base_link
+    │
+continuous_joint
+    │
+wheel_link
+```
+
+Typical applications:
+
+- Differential-drive wheels
+- Omni wheels
+
+```xml
+<joint name="left_wheel_joint" type="continuous">
+```
+
+---
+
+### Revolute Joint
+
+Rotational movement with limits.
+
+Examples:
+
+- Robotic elbow
+- Gripper hinge
+
+```xml
+<joint name="elbow_joint" type="revolute">
+```
+
+---
+
+### Prismatic Joint
+
+Linear motion.
+
+Examples:
+
+- Linear actuator
+- Sliding platform
+
+```xml
+<joint name="slider_joint" type="prismatic">
+```
+
+---
+
+## 4.2.6 Visual, Collision, and Inertial Models
+
+A single link often contains three separate descriptions.
+
+### Visual Model
+
+Defines how the robot looks.
+
+Used by:
+
+- RViz
+- Gazebo rendering
+
+```xml
+<visual>
+    <geometry>
+        <box size="0.4 0.3 0.1"/>
+    </geometry>
+</visual>
+```
+
+---
+
+### Collision Model
+
+Defines the geometry used for collision checking.
+
+Used by:
+
+- Physics engines
+- Motion planning
+- Collision detection
+
+```xml
+<collision>
+    <geometry>
+        <box size="0.4 0.3 0.1"/>
+    </geometry>
+</collision>
+```
+
+Collision geometry is often simplified to improve simulation performance.
+
+---
+
+### Inertial Model
+
+Defines physical behaviour.
+
+Includes:
+
+- Mass
+- Center of mass
+- Moment of inertia
+
+```xml
+<inertial>
+    <mass value="5.0"/>
+</inertial>
+```
+
+Without inertia values, simulation physics may become unrealistic or unstable.
+
+---
+
+## 4.2.7 Key URDF Tags
+
+| Tag | Description |
+|------|------------|
+| `<robot>` | Root element containing the entire robot |
+| `<link>` | Defines a rigid body |
+| `<joint>` | Connects two links |
+| `<visual>` | Visual appearance |
+| `<collision>` | Collision geometry |
+| `<inertial>` | Physical properties |
+| `<material>` | Colour and texture |
+
+Example:
+
+```xml
+<robot name="my_robot">
+
+    <link name="base_link"/>
+
+    <link name="laser_frame"/>
+
+    <joint name="laser_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="laser_frame"/>
+    </joint>
+
+</robot>
+```
+
+---
+
+## 4.2.8 Relationship Between URDF and TF2
+
+The URDF structure is used to generate the TF tree.
+
+Robot State Publisher reads the URDF and publishes transforms for every link.
+
+URDF structure:
+
+```text
+base_link
+├── left_wheel_link
+├── right_wheel_link
+└── laser_frame
+```
+
+Corresponding TF tree:
+
+```text
+base_link
+├── left_wheel_link
+├── right_wheel_link
+└── laser_frame
+```
+
+This allows ROS 2 to determine the position and orientation of every component relative to every other component.
+
+---
+
+## 4.2.9 Standard Mobile Robot Frames
+
+Most ROS mobile robots follow a common frame hierarchy.
+
+```text
+map
+ └── odom
+      └── base_footprint
+            └── base_link
+                 ├── left_wheel_link
+                 ├── right_wheel_link
+                 └── laser_frame
+```
+
+### map
+
+Global reference frame.
+
+Used by:
+
+- SLAM
+- Localization
+- Navigation
+
+### odom
+
+Local continuous frame generated from wheel odometry.
+
+### base_footprint
+
+Projection of the robot onto the ground.
+
+### base_link
+
+Main robot body.
+
+### Sensor Frames
+
+Examples:
+
+- laser_frame
+- camera_link
+- imu_link
+
+These frames move together with the robot.
+
+---
+
+## 4.2.10 Xacro (XML Macros)
+
+As robot models become larger, URDF files become repetitive.
+
+Xacro is an extension that allows:
+
+- Variables
+- Mathematical expressions
+- Reusable macros
+- Modular robot descriptions
+
+Benefits:
+
+- Less duplication
+- Easier maintenance
+- Better readability
+
+Instead of writing wheel definitions multiple times, a wheel macro can be defined once and reused throughout the robot description.
+
+🔹 Example
 ```xml
 <xacro:macro name="wheel" params="prefix y_offset">
   <link name="${prefix}_wheel">
@@ -115,6 +547,85 @@ Writing raw URDF can be repetitive and difficult to maintain. **Xacro** is a mac
 <xacro:wheel prefix="left" y_offset="0.175"/>
 <xacro:wheel prefix="right" y_offset="-0.175"/>
 ```
+
+---
+
+## 4.2.11 Common Student Mistakes
+
+### Mistake 1: Multiple Root Links
+
+Every robot must have exactly one root link.
+
+❌ Invalid:
+
+```text
+base_link
+
+laser_frame
+```
+
+✅ Valid:
+
+```text
+base_link
+    │
+laser_joint
+    │
+laser_frame
+```
+
+---
+
+### Mistake 2: Reversed Parent-Child Relationship
+
+Always connect links according to the physical structure of the robot.
+
+---
+
+### Mistake 3: Using Fixed Joints for Wheels
+
+Drive wheels should normally use:
+
+```text
+continuous
+```
+
+instead of:
+
+```text
+fixed
+```
+
+---
+
+### Mistake 4: Missing Inertia Values
+
+Gazebo requires realistic mass and inertia information.
+
+---
+
+### Mistake 5: Disconnected Sensor Frames
+
+Every sensor frame should ultimately connect back to the root link.
+
+---
+
+## Summary
+
+URDF provides a standard method for describing a robot's physical structure in ROS 2.
+
+Key concepts from this section:
+
+- A robot is represented as a tree structure.
+- Links represent rigid bodies.
+- Joints connect links together.
+- A robot must have exactly one root link.
+- `base_link` is commonly used as the root of a mobile robot.
+- URDF is converted into a TF tree by Robot State Publisher.
+- Visual, collision, and inertial properties define how robots look and behave.
+- Xacro simplifies the creation of large robot models.
+
+Understanding the parent-child relationship between links and joints is the foundation for building robot models, visualizing TF trees, and creating realistic simulations in Gazebo.
 
 ## 4.3 Simulation in Gazebo (Harmonic)
 
