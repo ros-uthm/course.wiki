@@ -13,6 +13,7 @@
 * [Lab Activity 1: Workstation Setup](Lab-Activity-1)
 * [Lab Activity 2: ROS2 Topic](Lab-Activity-2)
 * [Lab Activity 3: ROS2 Communication Mechanisms](Lab-Activity-3)
+* [Lab Activity 4: TF2, URDF and Gazebo Simulation](Lab-Activity-4)
 ---
 ### 📖 3. Extra Guide
 * [Guide 1: Simple Mobile Robot Design in Autodesk Fusion to ROS2 Simulation](https://github.com/ros-uthm/fusion-urdf-ros2)
