@@ -1,4 +1,5 @@
-# 6.1 Introduction to Robot Manipulation
+# Robot Manipulation
+# 6.1 Introduction
 
 ## Learning Outcomes
 
