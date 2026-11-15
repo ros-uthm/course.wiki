@@ -1939,8 +1939,6 @@ The interactive notes provide:
 
 These materials complement the GitHub Wiki notes and are intended to enhance understanding through visual and interactive learning.
 
-### Access the Interactive Notes
-
 🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes**
 
 https://sites.google.com/uthm.edu.my/ros2chapter4-interactivelectur/full-page-embed
