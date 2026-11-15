@@ -1917,8 +1917,6 @@ Once Terminal 5 is running, you can drive the robot.
 
 # 🌐 Interactive Learning Resource
 
-## ROS 2 Chapter 4 Interactive Lecture Notes
-
 To reinforce the concepts covered in this chapter, students are encouraged to explore the accompanying interactive lecture notes developed for this course.
 
 The interactive notes provide:
@@ -1939,7 +1937,7 @@ The interactive notes provide:
 
 These materials complement the GitHub Wiki notes and are intended to enhance understanding through visual and interactive learning.
 
-🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes**
+🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes** click >>
 
 https://sites.google.com/uthm.edu.my/ros2chapter4-interactivelectur/full-page-embed
 
