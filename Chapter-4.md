@@ -1912,3 +1912,39 @@ Once Terminal 5 is running, you can drive the robot.
     *   **`w` / `x`** : Increase/decrease only linear speed by 10%
         
     *   **`e` / `c`** : Increase/decrease only angular speed by 10%
+
+---
+
+# 🌐 Interactive Learning Resource
+
+## ROS 2 Chapter 4 Interactive Lecture Notes
+
+To reinforce the concepts covered in this chapter, students are encouraged to explore the accompanying interactive lecture notes developed for this course.
+
+The interactive notes provide:
+
+✅ Visual explanations of TF2 concepts
+
+✅ Interactive robot modelling examples
+
+✅ URDF and Xacro demonstrations
+
+✅ Gazebo simulation workflows
+
+✅ ros2_control architecture illustrations
+
+✅ Additional diagrams and learning resources
+
+✅ Self-paced revision materials
+
+These materials complement the GitHub Wiki notes and are intended to enhance understanding through visual and interactive learning.
+
+### Access the Interactive Notes
+
+🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes**
+
+https://sites.google.com/uthm.edu.my/ros2chapter4-interactivelectur/full-page-embed
+
+> **Note:** Students are strongly encouraged to review the interactive notes after completing this chapter, particularly before attempting Lab Activity 4 and before progressing to Chapter 5 (Autonomous Navigation with Nav2).
+
+---
