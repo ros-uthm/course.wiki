@@ -1,7 +1,5 @@
 # Transformations and Simulation
 
----
-
 ## 4.1 Understanding ROS 2 Transformations (TF2)
 
 In robotics, a robot consists of multiple physical parts (e.g., chassis, wheels, sensors, arms). Each part exists in a specific 3D space. **TF2 (Transform version 2)** is the ROS 2 package that lets the user keep track of multiple coordinate frames over time.
