@@ -4577,4 +4577,3287 @@ where we learn how MoveIt 2 determines collision-free motion paths between robot
 
 ---
 
+# 6.7 Motion Planning
+
+## Learning Outcomes
+
+Upon completion of this section, students should be able to:
+
+1. Explain the purpose of motion planning in robotic manipulation.
+2. Differentiate between motion planning and trajectory execution.
+3. Describe how MoveIt 2 generates robot motions.
+4. Explain the concepts of joint-space and Cartesian planning.
+5. Understand the role of planning algorithms in MoveIt 2.
+6. Describe the complete motion planning pipeline used in robot manipulators.
+
+---
+
+## Introduction
+
+In the previous section, we learned that MoveIt 2 maintains a **Planning Scene** containing:
+
+- The robot model
+- Joint states
+- Collision objects
+- Environment information
+
+Once the robot understands its environment, the next challenge is:
+
+```text
+How can the robot move
+from its current position
+to a target position?
+```
+
+Simply knowing the target is not enough.
+
+The robot must determine:
+
+- Which joints should move
+- How those joints should move
+- Whether collisions may occur
+- How to reach the goal safely
+
+These tasks are performed through **motion planning**.
+
+---
+
+## What is Motion Planning?
+
+Motion planning is the process of generating a collision-free path that moves a robot from its current configuration to a desired goal configuration.
+
+### Definition
+
+> Motion planning is the process of determining a safe and feasible sequence of robot motions that moves a robot from its current state to a desired target state.
+
+---
+
+## Why is Motion Planning Important?
+
+Consider the following scenario.
+
+```text
+Robot Arm
+      ↓
+Target Object
+```
+
+Without motion planning:
+
+```text
+Robot Moves Directly
+       ↓
+Obstacle Collision
+```
+
+may occur.
+
+With motion planning:
+
+```text
+Robot
+   ↓
+Find Safe Path
+   ↓
+Reach Target
+```
+
+The robot can complete its task efficiently and safely.
+
+---
+
+## Motion Planning versus Navigation Planning
+
+Students often notice similarities between MoveIt 2 and Nav2.
+
+### Navigation
+
+```text
+Current Location
+        ↓
+Path Planner
+        ↓
+Destination
+```
+
+---
+
+### Manipulation
+
+```text
+Current Arm Position
+          ↓
+Motion Planner
+          ↓
+Target Pose
+```
+
+Both systems perform planning, but in different spaces.
+
+| Navigation | Manipulation |
+|------------|-------------|
+| Path Planning | Motion Planning |
+| Mobile Robot | Robot Arm |
+| Environment Map | Planning Scene |
+| Route | Trajectory |
+| Destination | Target Pose |
+
+---
+
+## Motion Planning Pipeline
+
+The complete MoveIt 2 planning workflow is:
+
+```text
+Target Pose
+      ↓
+Inverse Kinematics
+      ↓
+Possible Joint Configuration
+      ↓
+Collision Checking
+      ↓
+Motion Planning
+      ↓
+Trajectory Generation
+      ↓
+Execution
+```
+
+This pipeline is repeated whenever a new target is assigned.
+
+---
+
+## Current State and Goal State
+
+Motion planning requires two configurations.
+
+### Current State
+
+The robot's current configuration.
+
+Example:
+
+```text
+Joint 1 = 10°
+Joint 2 = 30°
+Joint 3 = 15°
+Joint 4 = 20°
+```
+
+---
+
+### Goal State
+
+Desired robot configuration.
+
+Example:
+
+```text
+Joint 1 = 45°
+Joint 2 = 60°
+Joint 3 = 10°
+Joint 4 = 30°
+```
+
+---
+
+### Goal
+
+```text
+Move From
+Current State
+
+        To
+
+Goal State
+```
+
+Motion planning determines how this movement should occur.
+
+---
+
+# 6.7.1 Joint-Space Planning
+
+## What is Joint-Space Planning?
+
+Joint-space planning calculates motion using robot joint values.
+
+Instead of thinking about the gripper position, the planner focuses on:
+
+```text
+Joint Angles
+```
+
+---
+
+## Concept
+
+```text
+Joint Configuration A
+          ↓
+Motion Planner
+          ↓
+Joint Configuration B
+```
+
+The planner generates a safe sequence of joint movements.
+
+---
+
+## Example
+
+Starting configuration:
+
+```text
+Joint 1 = 10°
+Joint 2 = 20°
+```
+
+Goal configuration:
+
+```text
+Joint 1 = 60°
+Joint 2 = 45°
+```
+
+The planner computes intermediate configurations.
+
+```text
+10° → 20° → 35° → 50° → 60°
+```
+
+---
+
+## Advantages of Joint-Space Planning
+
+✅ Fast computation
+
+✅ Efficient planning
+
+✅ Suitable for most tasks
+
+✅ Widely used in industry
+
+---
+
+## Limitations
+
+❌ End-effector path may not be predictable
+
+❌ Object manipulation may appear less intuitive
+
+---
+
+# 6.7.2 Cartesian Planning
+
+## What is Cartesian Planning?
+
+Cartesian planning focuses on the movement of the end-effector in Cartesian space.
+
+Instead of planning using joint angles, planning occurs directly in:
+
+```text
+X
+Y
+Z
+```
+
+coordinates.
+
+---
+
+## Concept
+
+```text
+Start Pose
+      ↓
+Straight-Line Motion
+      ↓
+Goal Pose
+```
+
+The gripper follows a predictable path.
+
+---
+
+## Example
+
+Suppose a robot wants to pick up an object.
+
+```text
+Approach Object
+       ↓
+Lower Gripper
+       ↓
+Grasp Object
+```
+
+A Cartesian path provides smooth, predictable motion.
+
+---
+
+## Advantages of Cartesian Planning
+
+✅ Predictable end-effector motion
+
+✅ Ideal for pick-and-place
+
+✅ Easier task visualisation
+
+✅ Useful for precision tasks
+
+---
+
+## Limitations
+
+❌ Higher computational cost
+
+❌ May be difficult near joint limits
+
+❌ Not suitable for all motions
+
+---
+
+## Joint-Space vs Cartesian Planning
+
+| Joint-Space Planning | Cartesian Planning |
+|---------------------|-------------------|
+| Plans using joint angles | Plans using end-effector position |
+| Generally faster | Often more precise |
+| Flexible motion | Predictable motion |
+| Commonly used | Useful for manipulation tasks |
+
+Both planning methods are important in MoveIt 2.
+
+---
+
+# 6.7.3 Trajectory Generation
+
+## What is a Trajectory?
+
+A trajectory is a sequence of robot states over time.
+
+A trajectory specifies:
+
+- Where the robot should move
+- When the robot should move
+- How fast the robot should move
+
+---
+
+## Example
+
+```text
+Start Pose
+     ↓
+Waypoint 1
+     ↓
+Waypoint 2
+     ↓
+Waypoint 3
+     ↓
+Goal Pose
+```
+
+The trajectory connects all intermediate positions.
+
+---
+
+## Why Not Jump Directly to the Goal?
+
+Consider:
+
+```text
+Position A
+     ↓
+Position B
+```
+
+An instantaneous movement is impossible.
+
+Instead:
+
+```text
+Position A
+     ↓
+Intermediate Steps
+     ↓
+Position B
+```
+
+are generated.
+
+---
+
+## Smooth Motion
+
+Trajectory generation ensures:
+
+✅ Smooth movement
+
+✅ Stable operation
+
+✅ Reduced mechanical stress
+
+✅ Better accuracy
+
+---
+
+# 6.7.4 Motion Planning Algorithms
+
+## What is a Planning Algorithm?
+
+A planning algorithm is a mathematical method used to search for a valid path between two robot configurations.
+
+---
+
+## Planner Requirements
+
+A good planner should:
+
+✅ Find valid solutions
+
+✅ Avoid collisions
+
+✅ Respect joint limits
+
+✅ Operate efficiently
+
+✅ Generate smooth motions
+
+---
+
+## Open Motion Planning Library (OMPL)
+
+MoveIt 2 commonly uses:
+
+```text
+OMPL
+```
+
+(Open Motion Planning Library)
+
+OMPL provides several planning algorithms used by MoveIt 2.
+
+---
+
+## Rapidly-Exploring Random Tree (RRT)
+
+One of the most popular planning algorithms.
+
+Conceptually:
+
+```text
+Start
+  ↓
+Explore Random Paths
+  ↓
+Find Goal
+```
+
+---
+
+### Advantages
+
+✅ Fast
+
+✅ Effective in complex spaces
+
+✅ Widely used
+
+---
+
+## Probabilistic Roadmap (PRM)
+
+PRM creates a network of possible paths.
+
+```text
+Create Roadmap
+       ↓
+Search Roadmap
+       ↓
+Find Solution
+```
+
+Applications:
+
+- Repeated motion planning
+- Structured environments
+
+---
+
+## Which Algorithm is Best?
+
+There is no universal answer.
+
+Selection depends on:
+
+- Robot type
+- Environment complexity
+- Required accuracy
+- Computational resources
+
+MoveIt 2 allows users to choose different planning algorithms based on application requirements.
+
+---
+
+# 6.7.5 Motion Planning Example
+
+Consider a pick-and-place task.
+
+### Initial State
+
+```text
+Object Located on Table
+```
+
+---
+
+### Step 1
+
+User specifies target pose.
+
+```text
+Gripper Above Object
+```
+
+---
+
+### Step 2
+
+Inverse kinematics determines:
+
+```text
+Joint Configuration
+```
+
+---
+
+### Step 3
+
+Planning Scene checks:
+
+```text
+Table
+Object
+Robot
+```
+
+---
+
+### Step 4
+
+Motion planner generates:
+
+```text
+Collision-Free Path
+```
+
+---
+
+### Step 5
+
+Trajectory generated.
+
+```text
+Start
+ ↓
+Intermediate Positions
+ ↓
+Goal
+```
+
+---
+
+### Step 6
+
+Trajectory executed.
+
+```text
+Manipulator Motion
+```
+
+Object successfully reached.
+
+---
+
+# 6.7.6 Motion Planning in RViz
+
+MoveIt 2 integrates closely with RViz.
+
+Students can:
+
+- Visualise robot motion
+- Set target poses
+- Plan trajectories
+- Execute motions
+- Observe collision checking
+
+Workflow:
+
+```text
+RViz Goal
+     ↓
+Plan
+     ↓
+Visualise Path
+     ↓
+Execute
+```
+
+This allows students to understand the planning process interactively.
+
+---
+
+## Motion Planning Challenges
+
+### Joint Limits
+
+Every manipulator has physical limits.
+
+Example:
+
+```text
+Shoulder Joint
+
+-90° to +90°
+```
+
+Motion planners must respect these limits.
+
+---
+
+### Workspace Limitations
+
+Target pose may be:
+
+```text
+Outside Workspace
+```
+
+Result:
+
+```text
+Planning Failure
+```
+
+---
+
+### Obstacles
+
+A valid path may not exist.
+
+Example:
+
+```text
+Goal Behind Obstacle
+```
+
+Planner must search for alternatives.
+
+---
+
+### Singularities
+
+Certain arm configurations may reduce motion capability.
+
+Motion planners attempt to avoid these situations whenever possible.
+
+---
+
+## Applications of Motion Planning
+
+Motion planning is used in:
+
+### Manufacturing
+
+```text
+Welding
+Assembly
+Packaging
+```
+
+---
+
+### Warehousing
+
+```text
+Pick Product
+Move Product
+Place Product
+```
+
+---
+
+### Agriculture
+
+```text
+Fruit Harvesting
+```
+
+---
+
+### Healthcare Robotics
+
+```text
+Precision Manipulation
+```
+
+---
+
+### Research Robotics
+
+```text
+Autonomous Manipulation
+```
+
+Motion planning is a fundamental capability of modern robot manipulators.
+
+---
+
+## Relationship with Upcoming Sections
+
+Motion planning determines:
+
+```text
+How the robot should move
+```
+
+However, motion plans must also be verified for safety.
+
+The next section introduces:
+
+```text
+6.8 Collision Checking
+```
+
+which explains how MoveIt 2 prevents the robot from colliding with:
+
+- Itself
+- Obstacles
+- Objects in the environment
+
+during trajectory execution.
+
+---
+
+## Key Takeaways
+
+✅ Motion planning determines how a manipulator moves from one state to another.
+
+✅ MoveIt 2 uses motion planning to generate safe trajectories.
+
+✅ Joint-space planning operates using robot joint values.
+
+✅ Cartesian planning operates using end-effector positions.
+
+✅ Trajectories define robot motion over time.
+
+✅ OMPL provides planning algorithms used by MoveIt 2.
+
+✅ Motion planners must consider obstacles, joint limits, and workspace constraints.
+
+✅ Motion planning forms the foundation of robotic manipulation.
+
+---
+
+## Reflection Questions
+
+1. What is motion planning?
+2. Why is motion planning important for robotic manipulators?
+3. What is the difference between joint-space planning and Cartesian planning?
+4. What is a trajectory?
+5. Why are intermediate points required in robot motion?
+6. What is OMPL?
+7. Why must motion planners consider joint limits?
+8. How does motion planning support pick-and-place operations?
+
+---
+
+# 6.8 Collision Checking
+
+## Learning Outcomes
+
+Upon completion of this section, students should be able to:
+
+1. Explain the importance of collision checking in robot manipulation.
+2. Differentiate between self-collision and environment collision.
+3. Describe how MoveIt 2 detects potential collisions.
+4. Understand the relationship between collision checking and the Planning Scene.
+5. Explain how collision checking improves robot safety.
+6. Understand how MoveIt 2 generates collision-free trajectories.
+
+---
+
+## Introduction
+
+In the previous section, we learned how MoveIt 2 generates motion plans that move a robot from its current configuration to a desired target configuration.
+
+However, planning a path is not enough.
+
+The robot must also ensure that it can reach the target safely.
+
+Consider the following example:
+
+```text
+Robot Arm
+      ↓
+Target Object
+```
+
+A valid motion plan may exist, but:
+
+```text
+Robot Arm
+      ↓
+Hits Table
+```
+
+or
+
+```text
+Robot Arm
+      ↓
+Collides with Itself
+```
+
+during execution.
+
+Such motions are unsafe and must be prevented.
+
+To solve this problem, MoveIt 2 performs **collision checking** before executing a trajectory.
+
+---
+
+## What is Collision Checking?
+
+Collision checking is the process of determining whether a planned robot motion will result in contact between the robot and an object.
+
+### Definition
+
+> Collision checking is the process of detecting potential collisions between a robot, its environment, and itself during motion planning and execution.
+
+---
+
+## Why is Collision Checking Important?
+
+Robotic systems often operate in environments containing:
+
+- Tables
+- Machines
+- Shelves
+- Walls
+- Products
+- Humans
+
+Without collision checking:
+
+```text
+Motion Planning
+      ↓
+Robot Collision
+      ↓
+Robot Damage
+```
+
+may occur.
+
+Collision checking helps ensure:
+
+✅ Safe operation
+
+✅ Equipment protection
+
+✅ Reliable motion planning
+
+✅ Human safety
+
+---
+
+## Types of Robot Collisions
+
+Manipulator collisions can generally be classified into:
+
+```text
+Self-Collision
+
+and
+
+Environment Collision
+```
+
+Both must be considered during motion planning.
+
+---
+
+# 6.8.1 Self-Collision
+
+## What is Self-Collision?
+
+A self-collision occurs when one part of a robot collides with another part of the same robot.
+
+Example:
+
+```text
+Forearm
+   ↓
+Hits Upper Arm
+```
+
+or
+
+```text
+Gripper
+   ↓
+Hits Robot Base
+```
+
+---
+
+## Self-Collision Example
+
+Consider a manipulator attempting to reach behind itself.
+
+```text
+Robot Arm
+    ↺
+     ↺
+      ↺
+```
+
+The motion may cause links to intersect.
+
+```text
+Link
+ ↓
+Link
+```
+
+Collision detected.
+
+---
+
+## Why Self-Collision Matters
+
+Self-collision can lead to:
+
+- Mechanical damage
+- Motor overload
+- Controller faults
+- Failed manipulation tasks
+
+MoveIt 2 therefore prevents self-colliding motions from being executed.
+
+---
+
+## Self-Collision Detection
+
+MoveIt 2 continuously evaluates:
+
+```text
+Link Positions
+       ↓
+Collision Geometry
+       ↓
+Self-Collision Check
+```
+
+Unsafe configurations are rejected automatically.
+
+---
+
+## Example
+
+Safe configuration:
+
+```text
+Robot Arm
+
+\
+
+ \
+  \
+```
+
+Unsafe configuration:
+
+```text
+Robot Arm
+
+ \__
+    \
+```
+
+where links intersect one another.
+
+---
+
+# 6.8.2 Environment Collision
+
+## What is an Environment Collision?
+
+An environment collision occurs when the robot collides with an object in its surroundings.
+
+Examples:
+
+- Table
+- Wall
+- Workstation
+- Shelf
+- Container
+
+---
+
+## Example
+
+```text
+Robot Arm
+      ↓
+Table
+```
+
+If the arm passes through the table:
+
+```text
+Collision
+```
+
+occurs.
+
+---
+
+## Environment Awareness
+
+MoveIt 2 obtains environmental information from the:
+
+```text
+Planning Scene
+```
+
+which contains:
+
+- Robot model
+- Collision objects
+- Work environment
+
+---
+
+## Environment Collision Workflow
+
+```text
+Planning Scene
+       ↓
+Obstacle Information
+       ↓
+Collision Checker
+       ↓
+Safe Motion
+```
+
+Every planned path is tested before execution.
+
+---
+
+## Real-World Example
+
+Suppose a robot is tasked with picking an object.
+
+```text
+Table
+  │
+Object
+```
+
+The robot must:
+
+✅ Reach the object
+
+❌ Avoid touching the table
+
+Collision checking ensures the generated path respects these constraints.
+
+---
+
+# 6.8.3 Collision Geometry
+
+## What is Collision Geometry?
+
+Collision geometry is a simplified representation of a robot used for collision detection.
+
+Unlike detailed visual models, collision models are designed for efficient computation.
+
+---
+
+## Visual Geometry vs Collision Geometry
+
+### Visual Geometry
+
+Used for:
+
+```text
+Display
+Visualization
+```
+
+Often detailed.
+
+---
+
+### Collision Geometry
+
+Used for:
+
+```text
+Collision Detection
+```
+
+Usually simplified.
+
+---
+
+### Example
+
+Visual model:
+
+```text
+Complex CAD Model
+```
+
+Collision model:
+
+```text
+Box
+Cylinder
+Sphere
+```
+
+---
+
+## Why Use Simplified Geometry?
+
+Benefits:
+
+✅ Faster computation
+
+✅ Efficient planning
+
+✅ Reduced processing requirements
+
+✅ Real-time operation
+
+---
+
+# 6.8.4 Collision Checking During Motion Planning
+
+Collision checking occurs continuously during planning.
+
+The process is:
+
+```text
+Target Pose
+      ↓
+Motion Planner
+      ↓
+Candidate Trajectory
+      ↓
+Collision Check
+      ↓
+Safe Trajectory
+```
+
+Unsafe trajectories are rejected.
+
+---
+
+## Example Workflow
+
+### Step 1
+
+Target pose specified.
+
+```text
+Move Above Object
+```
+
+---
+
+### Step 2
+
+Planner generates possible path.
+
+```text
+Candidate Trajectory
+```
+
+---
+
+### Step 3
+
+Collision check performed.
+
+```text
+Collision?
+```
+
+---
+
+### Step 4
+
+If collision exists:
+
+```text
+Reject Trajectory
+```
+
+---
+
+### Step 5
+
+Generate new path.
+
+```text
+Collision-Free Path
+```
+
+---
+
+### Step 6
+
+Execute motion.
+
+```text
+Robot Moves Safely
+```
+
+---
+
+# 6.8.5 Allowed Collision Matrix (ACM)
+
+## What is the Allowed Collision Matrix?
+
+Not all collisions need to be treated as errors.
+
+Some robot links naturally remain close together.
+
+MoveIt 2 uses an:
+
+```text
+Allowed Collision Matrix
+```
+
+to define acceptable contacts.
+
+---
+
+## Purpose
+
+The ACM specifies:
+
+```text
+Allowed Collisions
+```
+
+and
+
+```text
+Forbidden Collisions
+```
+
+for specific robot links.
+
+---
+
+## Example
+
+Acceptable:
+
+```text
+Adjacent Links
+```
+
+which are designed to remain near one another.
+
+Not acceptable:
+
+```text
+Gripper
+   ↓
+Table
+```
+
+---
+
+## Benefits
+
+✅ Reduces unnecessary collision calculations
+
+✅ Improves planning speed
+
+✅ Prevents false collision reports
+
+---
+
+# 6.8.6 Collision Checking and Pick-and-Place Operations
+
+Collision checking becomes particularly important during object manipulation.
+
+Consider the following workflow.
+
+```text
+Approach Object
+        ↓
+Grasp Object
+        ↓
+Lift Object
+        ↓
+Move Object
+        ↓
+Place Object
+```
+
+Each stage requires collision-free motion.
+
+---
+
+## Approach Phase
+
+The manipulator approaches the object.
+
+Collision checking ensures:
+
+```text
+Avoid Table
+Avoid Shelf
+Avoid Fixtures
+```
+
+---
+
+## Grasp Phase
+
+The gripper moves close to the object.
+
+Collision checking ensures:
+
+```text
+Correct Position
+Without Collision
+```
+
+---
+
+## Transport Phase
+
+The robot carries the object.
+
+Collision checking ensures:
+
+```text
+Object
+     +
+Manipulator
+```
+
+remain clear of obstacles.
+
+---
+
+## Placement Phase
+
+The object must be deposited safely.
+
+Collision checking prevents:
+
+```text
+Dropped Object
+```
+
+or
+
+```text
+Obstacle Contact
+```
+
+during placement.
+
+---
+
+# 6.8.7 Collision Checking in RViz
+
+MoveIt 2 provides visual feedback within RViz.
+
+Students can observe:
+
+- Current robot configuration
+- Planning Scene
+- Obstacles
+- Collision objects
+- Planned trajectories
+
+---
+
+## Example
+
+```text
+Robot
+  +
+Table
+  +
+Target Pose
+```
+
+When planning:
+
+```text
+Valid Motion
+```
+
+appears feasible.
+
+If a collision exists:
+
+```text
+Warning
+```
+
+is typically displayed and trajectory generation may fail.
+
+---
+
+# 6.8.8 Common Collision-Related Problems
+
+## Planner Cannot Find a Solution
+
+Possible causes:
+
+- Goal pose blocked
+- Workspace constraints
+- Excessive obstacles
+
+---
+
+## Unexpected Collision Detected
+
+Possible causes:
+
+- Incorrect collision geometry
+- Improper robot model
+- Incorrect Planning Scene configuration
+
+---
+
+## Robot Passes Through Object
+
+Possible causes:
+
+- Missing collision object
+- Missing collision geometry
+- Incorrect Planning Scene update
+
+---
+
+## Frequent Planning Failures
+
+Possible causes:
+
+- Joint limits
+- Workspace restrictions
+- Unrealistic goal poses
+
+---
+
+## Troubleshooting Workflow
+
+```text
+Planning Scene
+       ↓
+Collision Objects
+       ↓
+Collision Geometry
+       ↓
+Goal Pose
+       ↓
+Planner Configuration
+```
+
+Always verify collision models before debugging planners.
+
+---
+
+# 6.8.9 Real-World Applications
+
+Collision checking is essential in:
+
+### Manufacturing
+
+```text
+Robot
+ +
+Machinery
+```
+
+Safe operation required.
+
+---
+
+### Warehousing
+
+```text
+Robot
+ +
+Shelves
+ +
+Products
+```
+
+Accurate picking required.
+
+---
+
+### Service Robotics
+
+```text
+Robot
+ +
+Furniture
+ +
+Humans
+```
+
+Human safety becomes a priority.
+
+---
+
+### Collaborative Robots (Cobots)
+
+```text
+Robot
+ +
+Human Worker
+```
+
+Collision prevention is critical.
+
+---
+
+## Relationship with Upcoming Sections
+
+So far, we have studied:
+
+```text
+Manipulator Fundamentals
+          ↓
+Degrees of Freedom
+          ↓
+Kinematics
+          ↓
+MoveIt 2
+          ↓
+Planning Scene
+          ↓
+Motion Planning
+          ↓
+Collision Checking
+```
+
+The next step is:
+
+```text
+Trajectory Execution
+```
+
+Even a perfect trajectory is useless unless it can be executed by the robot.
+
+The next section introduces:
+
+```text
+6.9 Trajectory Execution
+```
+
+which explains how MoveIt 2 communicates with `ros2_control` and robot controllers to perform real manipulator motion.
+
+---
+
+## Key Takeaways
+
+✅ Collision checking ensures robot motions are safe.
+
+✅ MoveIt 2 checks for both self-collisions and environment collisions.
+
+✅ Collision geometry is used for efficient collision detection.
+
+✅ The Planning Scene provides information about obstacles and the environment.
+
+✅ Unsafe trajectories are rejected before execution.
+
+✅ The Allowed Collision Matrix controls acceptable contacts.
+
+✅ Collision checking is essential for reliable pick-and-place operations.
+
+✅ Safe motion planning depends on accurate collision models and environment representation.
+
+---
+
+## Reflection Questions
+
+1. What is collision checking?
+2. Why is collision checking important in robot manipulation?
+3. What is the difference between self-collision and environment collision?
+4. Why does MoveIt 2 use simplified collision geometry?
+5. What information does the Planning Scene provide for collision checking?
+6. What is the purpose of the Allowed Collision Matrix?
+7. How does collision checking support pick-and-place operations?
+8. Why might a valid motion plan still fail if collision checking is ignored?
+
+---
+
+# 6.9 Trajectory Execution
+
+## Learning Outcomes
+
+Upon completion of this section, students should be able to:
+
+1. Explain the difference between motion planning and trajectory execution.
+2. Describe how MoveIt 2 executes robot trajectories.
+3. Understand the role of ros2_control in manipulator control.
+4. Explain the functions of the Joint State Broadcaster and Joint Trajectory Controller.
+5. Describe the trajectory execution pipeline in ROS 2.
+6. Understand how planned motions are translated into physical robot movement.
+
+---
+
+## Introduction
+
+In the previous sections, we learned how MoveIt 2:
+
+- Builds a Planning Scene
+- Performs collision checking
+- Generates motion plans
+- Creates safe trajectories
+
+However, generating a trajectory alone does not move the robot.
+
+Consider the following example.
+
+```text
+Motion Plan Generated
+```
+
+Question:
+
+```text
+Has the robot moved?
+```
+
+Answer:
+
+```text
+No
+```
+
+A trajectory is simply a plan.
+
+The robot only moves when that trajectory is executed by the robot controller.
+
+This process is known as **trajectory execution**.
+
+---
+
+## What is Trajectory Execution?
+
+Trajectory execution is the process of converting a planned trajectory into physical robot motion.
+
+A motion planner produces:
+
+```text
+What to do
+```
+
+Trajectory execution performs:
+
+```text
+Actually doing it
+```
+
+### Definition
+
+> Trajectory execution is the process of sending planned joint commands to robot controllers so that the manipulator performs the desired movement.
+
+---
+
+## Motion Planning vs Trajectory Execution
+
+Students often confuse these two concepts.
+
+### Motion Planning
+
+Determines:
+
+```text
+How should the robot move?
+```
+
+Output:
+
+```text
+Trajectory
+```
+
+---
+
+### Trajectory Execution
+
+Determines:
+
+```text
+Move the Robot
+```
+
+Output:
+
+```text
+Joint Motion
+```
+
+---
+
+### Comparison
+
+| Motion Planning | Trajectory Execution |
+|---------------|----------------------|
+| Computes a path | Executes a path |
+| Performs collision checking | Controls actuators |
+| Runs within MoveIt 2 | Runs through controllers |
+| Generates trajectory | Produces robot movement |
+| Virtual calculation | Physical motion |
+
+---
+
+## What is a Trajectory?
+
+A trajectory is a time-based sequence of robot configurations.
+
+Example:
+
+```text
+Time 0s
+Joint 1 = 10°
+
+Time 1s
+Joint 1 = 20°
+
+Time 2s
+Joint 1 = 35°
+
+Time 3s
+Joint 1 = 50°
+```
+
+These intermediate positions create smooth robot motion.
+
+---
+
+## Structure of a Trajectory
+
+A trajectory typically contains:
+
+- Joint positions
+- Joint velocities
+- Joint accelerations
+- Timing information
+
+Conceptually:
+
+```text
+Trajectory
+
+Position
+    +
+Velocity
+    +
+Time
+```
+
+This information is required for accurate robot control.
+
+---
+
+## The Trajectory Execution Pipeline
+
+The complete execution process is:
+
+```text
+Target Pose
+      ↓
+MoveIt 2
+      ↓
+Motion Planning
+      ↓
+Trajectory
+      ↓
+Controller
+      ↓
+Joint Motion
+      ↓
+Manipulator Movement
+```
+
+This pipeline transforms a user request into actual robot movement.
+
+---
+
+## Role of MoveIt 2
+
+MoveIt 2 is responsible for:
+
+✅ Kinematics
+
+✅ Motion Planning
+
+✅ Collision Checking
+
+✅ Trajectory Generation
+
+MoveIt 2 is **not** responsible for directly controlling motors.
+
+Instead:
+
+```text
+MoveIt 2
+      ↓
+Trajectory
+      ↓
+Robot Controller
+```
+
+The controller executes the motion.
+
+---
+
+## Why Use Controllers?
+
+Consider a trajectory:
+
+```text
+Joint 1
+10° → 20° → 35° → 50°
+```
+
+The robot still needs a system capable of:
+
+- Driving motors
+- Monitoring feedback
+- Maintaining trajectory accuracy
+- Ensuring smooth movement
+
+These responsibilities belong to robot controllers.
+
+---
+
+# 6.9.1 ros2_control for Manipulators
+
+## What is ros2_control?
+
+Recall from Chapter 4 that ROS 2 uses:
+
+```text
+ros2_control
+```
+
+as the standard robot control framework.
+
+For manipulators, ros2_control serves as the bridge between:
+
+```text
+MoveIt 2
+```
+
+and
+
+```text
+Robot Hardware
+```
+
+---
+
+## Manipulator Control Architecture
+
+```text
+MoveIt 2
+     ↓
+Trajectory
+     ↓
+ros2_control
+     ↓
+Controllers
+     ↓
+Joints
+     ↓
+Manipulator Motion
+```
+
+This architecture is used for both:
+
+- Simulation
+- Real robots
+
+---
+
+## Why is ros2_control Important?
+
+Without ros2_control:
+
+```text
+MoveIt 2
+```
+
+could generate trajectories but would have no mechanism to execute them.
+
+Therefore:
+
+```text
+Motion Planning
+        +
+ros2_control
+        =
+Manipulator Motion
+```
+
+---
+
+# 6.9.2 Joint State Broadcaster
+
+## What is a Joint State Broadcaster?
+
+The Joint State Broadcaster publishes the current state of robot joints.
+
+Examples:
+
+```text
+Joint Position
+
+Joint Velocity
+
+Joint Effort
+```
+
+This data allows MoveIt 2 to determine the robot's current configuration.
+
+---
+
+## Joint State Workflow
+
+```text
+Joint Sensors
+       ↓
+Joint State Broadcaster
+       ↓
+/joint_states
+```
+
+---
+
+## Why is it Necessary?
+
+MoveIt 2 must know:
+
+```text
+Current Robot State
+```
+
+before planning future motions.
+
+Without accurate joint states:
+
+```text
+Motion Planning
+Becomes Unreliable
+```
+
+---
+
+## Example
+
+Published information may include:
+
+```text
+Joint 1 = 35°
+Joint 2 = 20°
+Joint 3 = 10°
+Joint 4 = 45°
+```
+
+MoveIt 2 uses this information to update the Planning Scene.
+
+---
+
+# 6.9.3 Joint Trajectory Controller
+
+## What is a Joint Trajectory Controller?
+
+The Joint Trajectory Controller receives trajectories and converts them into robot joint movements.
+
+---
+
+## Purpose
+
+The controller is responsible for:
+
+- Following trajectories
+- Managing joint motion
+- Synchronizing multiple joints
+- Ensuring smooth movement
+
+---
+
+## Workflow
+
+```text
+Trajectory
+      ↓
+Joint Trajectory Controller
+      ↓
+Joint Commands
+      ↓
+Motor Actions
+```
+
+---
+
+## Example
+
+MoveIt 2 generates:
+
+```text
+Joint 1:
+10° → 50°
+
+Joint 2:
+20° → 70°
+```
+
+The controller ensures both joints move correctly and arrive at the target simultaneously.
+
+---
+
+## Why Is Synchronization Important?
+
+Consider:
+
+```text
+Joint 1 Arrives
+```
+
+before
+
+```text
+Joint 2 Arrives
+```
+
+The robot may enter undesirable configurations.
+
+The Joint Trajectory Controller prevents this problem.
+
+---
+
+# 6.9.4 Controller Manager
+
+## What is the Controller Manager?
+
+The Controller Manager supervises all controllers running within ros2_control.
+
+Responsibilities include:
+
+- Loading controllers
+- Activating controllers
+- Monitoring controller status
+- Managing controller lifecycle
+
+---
+
+## Example
+
+```text
+Controller Manager
+      ├── Joint State Broadcaster
+      └── Joint Trajectory Controller
+```
+
+The manager coordinates all robot control functions.
+
+---
+
+## Viewing Controllers
+
+Controllers can be inspected using:
+
+```bash
+ros2 control list_controllers
+```
+
+Example output:
+
+```text
+joint_state_broadcaster
+joint_trajectory_controller
+```
+
+---
+
+# 6.9.5 Trajectory Execution in Simulation
+
+Trajectory execution can occur inside Gazebo simulation.
+
+Workflow:
+
+```text
+MoveIt 2
+     ↓
+Trajectory
+     ↓
+ros2_control
+     ↓
+Simulated Robot
+```
+
+Benefits include:
+
+✅ Safe testing
+
+✅ No hardware risk
+
+✅ Repeatable experiments
+
+✅ Faster debugging
+
+---
+
+## Simulation Example
+
+```text
+RViz Goal
+      ↓
+MoveIt 2 Plan
+      ↓
+Execute
+      ↓
+Gazebo Robot Moves
+```
+
+Students can visualize the complete execution pipeline before deploying to physical hardware.
+
+---
+
+# 6.9.6 Trajectory Execution on Real Robots
+
+The same architecture used in simulation is also used on physical robots.
+
+```text
+MoveIt 2
+     ↓
+Trajectory
+     ↓
+ros2_control
+     ↓
+Robot Hardware
+```
+
+This consistency is one of the strengths of ROS 2.
+
+---
+
+## Example
+
+Industrial manipulator:
+
+```text
+MoveIt 2
+      ↓
+Trajectory
+      ↓
+Joint Controllers
+      ↓
+Servo Motors
+      ↓
+Manipulator Motion
+```
+
+The planning software remains almost unchanged.
+
+---
+
+# 6.9.7 Execution Monitoring
+
+During execution, the robot continuously reports its state.
+
+```text
+Joint States
+      ↓
+Feedback
+      ↓
+MoveIt 2
+```
+
+This enables:
+
+- Progress monitoring
+- Error detection
+- State updates
+
+---
+
+## Why Monitor Execution?
+
+Monitoring ensures:
+
+```text
+Planned Motion
+```
+
+matches
+
+```text
+Actual Motion
+```
+
+If differences occur, corrective actions may be taken.
+
+---
+
+# 6.9.8 Example: Pick-and-Place Execution
+
+Consider the following task.
+
+```text
+Pick Cube
+```
+
+---
+
+### Step 1
+
+Target pose selected.
+
+```text
+Gripper Above Cube
+```
+
+---
+
+### Step 2
+
+MoveIt 2 computes:
+
+```text
+Trajectory
+```
+
+---
+
+### Step 3
+
+Trajectory sent to:
+
+```text
+Joint Trajectory Controller
+```
+
+---
+
+### Step 4
+
+Controller executes:
+
+```text
+Joint Motions
+```
+
+---
+
+### Step 5
+
+Gripper reaches object.
+
+```text
+Pick Successful
+```
+
+---
+
+### Step 6
+
+Second trajectory generated.
+
+```text
+Move Object
+```
+
+---
+
+### Step 7
+
+Object placed at destination.
+
+```text
+Place Successful
+```
+
+This demonstrates how planning and execution work together.
+
+---
+
+# 6.9.9 Common Trajectory Execution Problems
+
+## Robot Does Not Move
+
+Possible causes:
+
+- Controller not running
+- ros2_control not configured
+- Trajectory execution failure
+
+---
+
+## MoveIt 2 Plans Successfully But Execution Fails
+
+Possible causes:
+
+```text
+Missing Joint Trajectory Controller
+```
+
+or
+
+```text
+Controller Communication Failure
+```
+
+---
+
+## Joint Motion Appears Incorrect
+
+Possible causes:
+
+- Incorrect joint limits
+- Controller configuration errors
+- URDF inconsistency
+
+---
+
+## Delayed Execution
+
+Possible causes:
+
+- Controller latency
+- Communication issues
+- Resource limitations
+
+---
+
+## Troubleshooting Workflow
+
+```text
+Trajectory Generated?
+         ↓
+Controller Active?
+         ↓
+Joint States Updating?
+         ↓
+Robot Moving?
+```
+
+This process helps isolate execution issues systematically.
+
+---
+
+## Relationship with Upcoming Sections
+
+At this point, students understand:
+
+```text
+Manipulator Structure
+          ↓
+Kinematics
+          ↓
+MoveIt 2
+          ↓
+Planning Scene
+          ↓
+Motion Planning
+          ↓
+Collision Checking
+          ↓
+Trajectory Execution
+```
+
+The final section combines all these concepts into a complete robotic manipulation task:
+
+```text
+Pick-and-Place Operations
+```
+
+where a robot:
+
+- Reaches an object
+- Grasps the object
+- Moves the object
+- Places the object safely
+
+---
+
+## Key Takeaways
+
+✅ A trajectory is a time-based sequence of robot motions.
+
+✅ Motion planning and trajectory execution are separate processes.
+
+✅ MoveIt 2 generates trajectories but does not directly move motors.
+
+✅ ros2_control provides the execution framework for manipulators.
+
+✅ The Joint State Broadcaster publishes robot state information.
+
+✅ The Joint Trajectory Controller executes planned motions.
+
+✅ The same execution pipeline can be used for simulation and physical robots.
+
+✅ Trajectory execution transforms planned motions into real manipulator movement.
+
+---
+
+## Reflection Questions
+
+1. What is trajectory execution?
+2. What is the difference between motion planning and trajectory execution?
+3. Why does MoveIt 2 require ros2_control?
+4. What is the purpose of the Joint State Broadcaster?
+5. What is the role of the Joint Trajectory Controller?
+6. How does trajectory execution differ between simulation and real robots?
+7. Why is execution monitoring important?
+8. What components are required to transform a planned trajectory into actual robot motion?
+
+---
+
+# 6.10 Pick-and-Place Operations
+
+## Learning Outcomes
+
+Upon completion of this section, students should be able to:
+
+1. Explain the concept of pick-and-place operations in robotics.
+2. Describe the stages of a pick-and-place workflow.
+3. Understand the role of MoveIt 2 in manipulation tasks.
+4. Explain the importance of grasp planning.
+5. Describe how motion planning and collision checking support object manipulation.
+6. Recognize common industrial applications of pick-and-place systems.
+
+---
+
+## Introduction
+
+One of the most common tasks performed by robotic manipulators is the **pick-and-place operation**.
+
+In a pick-and-place task, a robot:
+
+1. Locates an object.
+2. Moves toward the object.
+3. Grasps the object.
+4. Transports the object.
+5. Places the object at a new location.
+
+Examples include:
+
+- Warehouse order fulfilment
+- Assembly line automation
+- Product packaging
+- Material handling
+- Service robotics
+
+Pick-and-place operations integrate many concepts studied throughout this chapter, including:
+
+- Manipulator kinematics
+- Motion planning
+- Collision checking
+- Trajectory execution
+- Gripper control
+
+---
+
+## What is a Pick-and-Place Operation?
+
+A pick-and-place operation is a robotic manipulation task in which an object is picked up from one location and placed at another location.
+
+### Definition
+
+> A pick-and-place operation is the process of grasping an object, transporting it, and releasing it at a target location using a robotic manipulator.
+
+---
+
+## Why Are Pick-and-Place Operations Important?
+
+Many robotic applications involve moving objects from one location to another.
+
+Examples:
+
+### Manufacturing
+
+```text
+Parts Bin
+    ↓
+Robot
+    ↓
+Assembly Station
+```
+
+---
+
+### Warehouse Automation
+
+```text
+Storage Shelf
+      ↓
+Robot
+      ↓
+Packaging Area
+```
+
+---
+
+### Service Robotics
+
+```text
+Table
+   ↓
+Robot
+   ↓
+Delivery Point
+```
+
+---
+
+### Agriculture
+
+```text
+Fruit
+  ↓
+Robot
+  ↓
+Collection Bin
+```
+
+Because of their versatility, pick-and-place operations are widely used throughout robotics.
+
+---
+
+## Components of a Pick-and-Place System
+
+A pick-and-place system typically consists of:
+
+```text
+Manipulator
+      +
+Gripper
+      +
+MoveIt 2
+      +
+Object
+      +
+Workspace
+```
+
+Each component contributes to successful object manipulation.
+
+---
+
+## Typical Pick-and-Place Workflow
+
+The complete workflow can be represented as:
+
+```text
+Detect Object
+       ↓
+Approach Object
+       ↓
+Open Gripper
+       ↓
+Move to Object
+       ↓
+Close Gripper
+       ↓
+Lift Object
+       ↓
+Move Object
+       ↓
+Place Object
+       ↓
+Open Gripper
+```
+
+---
+
+# 6.10.1 Understanding the Pick Phase
+
+The first stage is locating and grasping the object.
+
+---
+
+## Step 1: Identify the Object
+
+The robot determines:
+
+```text
+Object Position
+```
+
+and
+
+```text
+Object Orientation
+```
+
+Example:
+
+```text
+Object Pose
+
+x = 0.30 m
+y = 0.15 m
+z = 0.05 m
+```
+
+This information defines the target grasp location.
+
+---
+
+## Step 2: Plan an Approach
+
+The manipulator should not move directly into the object.
+
+Instead:
+
+```text
+Object
+   ↓
+Approach Pose
+   ↓
+Grasp Pose
+```
+
+is used.
+
+---
+
+## Why Use an Approach Pose?
+
+Approach poses help:
+
+✅ Avoid collisions
+
+✅ Improve grasp reliability
+
+✅ Simplify motion planning
+
+✅ Reduce manipulation errors
+
+---
+
+## Step 3: Open the Gripper
+
+Before grasping:
+
+```text
+Gripper
+```
+
+must open.
+
+Example:
+
+```text
+Open Gripper
+```
+
+to prepare for object acquisition.
+
+---
+
+## Step 4: Move to the Grasp Pose
+
+MoveIt 2 generates a trajectory:
+
+```text
+Current Pose
+       ↓
+Approach Pose
+       ↓
+Grasp Pose
+```
+
+Collision checking is performed throughout the motion.
+
+---
+
+## Step 5: Close the Gripper
+
+Once positioned correctly:
+
+```text
+Close Gripper
+```
+
+The object is now attached to the manipulator.
+
+---
+
+# 6.10.2 Understanding the Place Phase
+
+After picking the object, the robot must transport it safely.
+
+---
+
+## Step 1: Lift the Object
+
+The robot first moves away from nearby surfaces.
+
+```text
+Object
+    ↓
+Lift Upward
+```
+
+This reduces collision risk.
+
+---
+
+## Step 2: Move to Target Location
+
+MoveIt 2 plans a new trajectory.
+
+```text
+Pickup Position
+         ↓
+Transport Motion
+         ↓
+Placement Position
+```
+
+---
+
+## Step 3: Lower the Object
+
+The robot carefully moves the object toward the target surface.
+
+```text
+Placement Pose
+```
+
+is reached.
+
+---
+
+## Step 4: Release the Object
+
+The gripper opens.
+
+```text
+Open Gripper
+```
+
+Object released successfully.
+
+---
+
+## Step 5: Retreat
+
+The robot moves away safely.
+
+```text
+Place Object
+       ↓
+Move Away
+```
+
+to complete the operation.
+
+---
+
+# 6.10.3 Grasp Planning
+
+## What is Grasp Planning?
+
+Grasp planning determines how the robot should hold an object.
+
+The planner must determine:
+
+```text
+Where to Grasp
+```
+
+and
+
+```text
+How to Grasp
+```
+
+the object.
+
+---
+
+## Why is Grasp Planning Important?
+
+A poor grasp may result in:
+
+❌ Object slipping
+
+❌ Failed manipulation
+
+❌ Object damage
+
+❌ Task failure
+
+---
+
+## Grasp Components
+
+A grasp usually consists of:
+
+### Grasp Position
+
+```text
+Where to grasp
+```
+
+---
+
+### Grasp Orientation
+
+```text
+How the gripper should be aligned
+```
+
+---
+
+### Gripper Width
+
+```text
+How wide the gripper should open
+```
+
+---
+
+### Approach Direction
+
+```text
+How the gripper reaches the object
+```
+
+---
+
+## Example
+
+```text
+Object
+   ▼
+
+Grip Here
+```
+
+A good grasp provides a secure hold during transport.
+
+---
+
+# 6.10.4 Pre-Grasp and Post-Grasp Poses
+
+Real manipulation tasks often use additional poses.
+
+---
+
+## Pre-Grasp Pose
+
+Position slightly above the object.
+
+```text
+Pre-Grasp
+     ↓
+Object
+```
+
+Benefits:
+
+✅ Safer approach
+
+✅ Easier planning
+
+✅ Reduced collision risk
+
+---
+
+## Grasp Pose
+
+Actual contact position.
+
+```text
+Grasp Object
+```
+
+---
+
+## Post-Grasp Pose
+
+Pose immediately after lifting.
+
+```text
+Object Lifted
+```
+
+Benefits:
+
+✅ Increased safety
+
+✅ Better motion planning
+
+✅ Reduced obstacle interference
+
+---
+
+# 6.10.5 Pick-and-Place with MoveIt 2
+
+MoveIt 2 automates many aspects of manipulation.
+
+Workflow:
+
+```text
+Object Pose
+      ↓
+Grasp Planning
+      ↓
+Motion Planning
+      ↓
+Collision Checking
+      ↓
+Trajectory Generation
+      ↓
+Execution
+```
+
+The same concepts studied throughout this chapter work together to accomplish manipulation tasks.
+
+---
+
+## Example Motion Planning Sequence
+
+### Reach Object
+
+```text
+Current Pose
+      ↓
+Approach Pose
+```
+
+---
+
+### Grasp Object
+
+```text
+Close Gripper
+```
+
+---
+
+### Transport Object
+
+```text
+Move to Target
+```
+
+---
+
+### Place Object
+
+```text
+Open Gripper
+```
+
+---
+
+### Return Home
+
+```text
+Move to Home Pose
+```
+
+Mission completed.
+
+---
+
+# 6.10.6 Pick-and-Place in Simulation
+
+Pick-and-place tasks are typically tested in simulation before deployment to real hardware.
+
+Simulation benefits include:
+
+✅ No hardware damage
+
+✅ Safe testing environment
+
+✅ Faster debugging
+
+✅ Repeatable experiments
+
+---
+
+## Simulation Workflow
+
+```text
+Gazebo
+   ↓
+MoveIt 2
+   ↓
+Robot Arm
+   ↓
+Virtual Object
+```
+
+Students can verify manipulation strategies before using physical robots.
+
+---
+
+# 6.10.7 Common Pick-and-Place Problems
+
+## Cannot Reach Object
+
+Possible causes:
+
+- Object outside workspace
+- Incorrect target pose
+- Joint limits
+
+---
+
+## Collision During Grasp
+
+Possible causes:
+
+- Incorrect approach pose
+- Poor collision models
+- Incomplete Planning Scene
+
+---
+
+## Object Slips During Transport
+
+Possible causes:
+
+- Weak grasp
+- Incorrect gripper configuration
+- Poor grasp planning
+
+---
+
+## Placement Failure
+
+Possible causes:
+
+- Incorrect target pose
+- Environmental obstacles
+- Trajectory planning limitations
+
+---
+
+## Troubleshooting Workflow
+
+```text
+Object Pose
+      ↓
+Grasp Plan
+      ↓
+Collision Check
+      ↓
+Trajectory
+      ↓
+Execution
+```
+
+Checking each step helps identify the source of the problem.
+
+---
+
+# 6.10.8 Industrial Applications
+
+## Manufacturing
+
+```text
+Pick Component
+       ↓
+Place Component
+```
+
+Assembly tasks.
+
+---
+
+## Packaging
+
+```text
+Pick Product
+       ↓
+Pack Box
+```
+
+High-speed automation.
+
+---
+
+## Logistics
+
+```text
+Pick Package
+       ↓
+Place Package
+```
+
+Warehouse operations.
+
+---
+
+## Agriculture
+
+```text
+Pick Fruit
+      ↓
+Collection Bin
+```
+
+Automated harvesting.
+
+---
+
+## Healthcare
+
+```text
+Pick Medical Supply
+         ↓
+Deliver Supply
+```
+
+Hospital assistance systems.
+
+---
+
+# 6.10.9 Relationship with Previous Chapters
+
+Throughout this course, students have progressively built a complete robotics workflow.
+
+### Chapter 4
+
+```text
+Robot Modelling
+```
+
+Developed:
+
+- TF2
+- URDF
+- Gazebo
+- ros2_control
+
+---
+
+### Chapter 5
+
+```text
+Autonomous Navigation
+```
+
+Developed:
+
+- SLAM
+- Localization
+- Nav2
+- Path Planning
+
+---
+
+### Chapter 6
+
+```text
+Robot Manipulation
+```
+
+Developed:
+
+- Kinematics
+- MoveIt 2
+- Motion Planning
+- Collision Checking
+- Pick-and-Place
+
+A robot can now both:
+
+```text
+Move
+```
+
+and
+
+```text
+Manipulate Objects
+```
+
+---
+
+## Chapter Summary
+
+In this chapter, students learned the fundamental concepts of robot manipulation using MoveIt 2.
+
+The chapter covered:
+
+- Manipulator fundamentals
+- Degrees of Freedom
+- Kinematics
+- MoveIt 2
+- Planning Scenes
+- Motion Planning
+- Collision Checking
+- Trajectory Execution
+- Pick-and-Place Operations
+
+Together, these concepts enable a robot to interact physically with its environment.
+
+---
+
+## Key Takeaways
+
+✅ Pick-and-place is one of the most common robotic manipulation tasks.
+
+✅ A pick-and-place operation consists of picking, transporting, and placing an object.
+
+✅ Grasp planning determines how a robot should hold an object.
+
+✅ MoveIt 2 automates motion planning and collision checking.
+
+✅ Pre-grasp and post-grasp poses improve manipulation reliability.
+
+✅ Successful manipulation requires accurate planning and execution.
+
+✅ Pick-and-place applications are widely used in industry, logistics, healthcare, and agriculture.
+
+✅ Pick-and-place operations integrate all major manipulation concepts introduced in this chapter.
+
+---
+
+## Reflection Questions
+
+1. What is a pick-and-place operation?
+2. Why is grasp planning important?
+3. What is the purpose of a pre-grasp pose?
+4. What information is needed to perform a pick operation?
+5. Why is collision checking important during object transport?
+6. What is the difference between a grasp pose and a post-grasp pose?
+7. How does MoveIt 2 assist in pick-and-place automation?
+8. Which concepts from earlier sections are required to perform a successful pick-and-place operation?
+
+
+
 
