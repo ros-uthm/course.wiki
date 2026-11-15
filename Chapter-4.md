@@ -1937,8 +1937,7 @@ The interactive notes provide:
 
 These materials complement the GitHub Wiki notes and are intended to enhance understanding through visual and interactive learning.
 
-🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes** click >>
-
+🔗 **ROS 2 Chapter 4 – Interactive Lecture Notes**
 https://sites.google.com/uthm.edu.my/ros2chapter4-interactivelectur/full-page-embed
 
 > **Note:** Students are strongly encouraged to review the interactive notes after completing this chapter, particularly before attempting Lab Activity 4 and before progressing to Chapter 5 (Autonomous Navigation with Nav2).
