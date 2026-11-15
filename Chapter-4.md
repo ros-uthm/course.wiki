@@ -65,7 +65,7 @@ Yaw increases **counter‑clockwise** when viewed from above; in ENU, zero yaw p
 
 ## 4.2 Unified Robot Description Format (URDF)
 
-Before a robot can be visualised in RViz, simulated in Gazebo, or controlled using ROS 2, the system must understand the robot's physical structure. ROS 2 uses the **Unified Robot Description Format (URDF)** to describe how a robot is built.
+Before a robot can be visualized in RViz, simulated in Gazebo, or controlled using ROS 2, the system must understand the robot's physical structure. ROS 2 uses the **Unified Robot Description Format (URDF)** to describe how a robot is built.
 
 URDF is an XML-based format used to define:
 
