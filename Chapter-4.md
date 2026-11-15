@@ -11,6 +11,25 @@ In robotics, a robot consists of multiple physical parts (e.g., chassis, wheels,
 - **Coordinate Frames**: Every component of a robot has its own local coordinate system (e.g., `base_link`, `lidar_link`).  
 - **TF Tree**: Transformations are organized as a tree. Every frame has exactly one parent frame, preventing cycles.  
   - Common hierarchy: `map → odom → base_link → [sensor_links]`  
+
+```mermaid
+graph TD
+    map[map]
+    odom[odom]
+    base[base_link]
+
+    lidar[lidar_link]
+    imu[imu_link]
+    camera[camera_link]
+
+    map --> odom
+    odom --> base
+    base --> lidar
+    base --> imu
+    base --> camera
+```
+**Figure 4.1:** Relationship between common ROS 2 coordinate frames. The `map` frame provides a global reference, `odom` represents locally accumulated odometry, and `base_link` represents the robot body frame. Sensor frames such as LiDAR, IMU, and cameras are attached to the robot through the TF tree. Understanding these frame relationships is fundamental for robot localization, navigation, and sensor integration.
+
 - **Broadcasters**: Nodes that publish transform data to `/tf` and `/tf_static`.  
 - **Listeners**: Nodes that subscribe to `/tf`, storing the history of transforms and providing an API to query transforms.  
 
@@ -109,12 +128,19 @@ In a tree:
 
 Example:
 
-```text
-base_link
-├── left_wheel_link
-├── right_wheel_link
-├── caster_wheel_link
-└── lidar_link
+```mermaid
+graph TD
+    base[base_link]
+
+    lw[left_wheel]
+    rw[right_wheel]
+    caster[caster_wheel]
+    lidar[laser_frame]
+
+    base --> lw
+    base --> rw
+    base --> caster
+    base --> lidar
 ```
 
 In this robot:
