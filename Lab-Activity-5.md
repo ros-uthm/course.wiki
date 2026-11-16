@@ -451,11 +451,13 @@ Suggested oral questions:
 
 ## A3: Documentation and Professional Practice (4 Marks)
 
+> **Important Submission Policy:** Students must submit their report **before the deadline**. Late submissions will automatically receive **0 marks** for the entire A3 assessment component.
+
 | Criteria | Marks |
-|----------|----------|
+| :--- | :---: |
+| Code neatness and meaningful comments | 1 |
+| Report organisation | 1 |
 | Report completeness | 2 |
-| Neat presentation and screenshots | 1 |
-| Submission before deadline | 1 |
 | **Total** | **4** |
 
 ---
