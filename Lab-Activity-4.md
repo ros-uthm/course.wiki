@@ -442,13 +442,13 @@ Assessment is conducted through instructor observation and oral questioning duri
 
 ## A3: Documentation and Professional Practice (4 Marks)
 
-### Criteria
+> **Important Submission Policy:** Students must submit their report **before the deadline**. Late submissions will automatically receive **0 marks** for the entire A3 assessment component.
 
 | Criteria | Marks |
-|----------|----------|
+| :--- | :---: |
 | Code neatness and meaningful comments | 1 |
-| Report organization and completeness | 2 |
-| Submission before deadline | 1 |
+| Report organisation | 1 |
+| Report completeness | 2 |
 | **Total** | **4** |
 
 ---
@@ -458,7 +458,7 @@ Assessment is conducted through instructor observation and oral questioning duri
 Submit a single PDF report containing:
 
 1. Student information (Name, Matric Number, Section).
-2. Screenshot of generated TF tree.
+2. Screenshot of the generated TF tree.
 3. Screenshot of RViz visualization.
 4. Screenshot of Gazebo simulation.
 5. Screenshot of teleoperation activity.
