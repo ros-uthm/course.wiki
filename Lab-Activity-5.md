@@ -35,7 +35,7 @@ Upon completion of this laboratory activity, students should be able to:
 | P4 | Perform autonomous navigation tasks | 10 | 5% |
 | C4 | Analyse and explain navigation concepts | 4 | 2% |
 | A3 | Documentation and professional practice | 4 | 2% |
-| **Total** | **18** | **9%** |
+| **Total** | | **18** | **9%** |
 
 ---
 
