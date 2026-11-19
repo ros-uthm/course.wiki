@@ -70,7 +70,7 @@ Robot Control
 ```
 
 > [!NOTE]
-> **IMPORTANT:** This activity requires you to use the robot model provided in the **fusion-urdf-ros2** repository as the foundation for all subsequent exercises. Ensure that you have successfully completed the model generation and export process before proceeding. Throughout this activity, you will extend this robot model by integrating ROS 2 capabilities and learning to control the robot both manually and via Python-based ROS 2 programs.
+> **IMPORTANT:** This activity requires you to use the robot model provided in the **[fusion-urdf-ros2](https://github.com/ros-uthm/fusion-urdf-ros2)** repository as the foundation for all subsequent exercises. Ensure that you have successfully completed the model generation and export process before proceeding. Throughout this activity, you will extend this robot model by integrating ROS 2 capabilities and learning to control the robot both manually and via Python-based ROS 2 programs.
 
 ---
 
