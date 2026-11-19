@@ -69,7 +69,7 @@ Gazebo Harmonic
 Robot Control
 ```
 
-In this activity, students will extend the robot model created previously and learn how to control the robot manually and programmatically.
+In this activity, students are required to use the robot model provided in the fusion-urdf-ros2 repository as the foundation for subsequent exercises. Building on this model, students will learn to integrate ROS 2 features and control the robot both manually and via Python-based ROS 2 programs.
 
 ---
 
