@@ -1590,7 +1590,17 @@ Create a file named `my_2wd_robot.urdf.xacro` inside the `urdf` folder and paste
 *   **Macros:** We use `<xacro:macro>` to calculate inertia and avoid writing the wheel code twice.
     
 *   **Plugins:** The `<gazebo>` tags at the bottom load the `Sensors` engine for the LiDAR, the `DiffDrive` system for movement, and the `JointStatePublisher` to keep track of wheel rotations.
-    
+
+> [!NOTE]
+> **XML Comments Must Be Removed**
+>
+> The XML code used in this example **must not contain any comments (`<!-- -->`)**. Before saving the file, remove all XML comments to avoid parsing or validation issues.
+>
+> Alternatively, you may copy the clean, comment-free XML code directly from the **ROS 2 Chapter 4 – Interactive Lecture Notes**:
+>
+> 🔗 https://sites.google.com/uthm.edu.my/ros2chapter4-interactivelectur/full-page-embed
+>
+Using the version provided in the Interactive Lecture Notes ensures that the XML file is correctly formatted and ready for use without additional modifications.  
 
 ```xml
 <?xml version="1.0"?> <!-- XML declaration -->
