@@ -1593,148 +1593,440 @@ Create a file named `my_2wd_robot.urdf.xacro` inside the `urdf` folder and paste
     
 
 ```xml
-<?xml version="1.0"?>
+<?xml version="1.0"?> <!-- XML declaration -->
+
+<!-- Root robot definition and xacro namespace -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="my_2wd_robot">
 
+  <!-- ===================================================== -->
+  <!-- MACRO: BOX INERTIA                                    -->
+  <!-- Reusable inertia calculator for box-shaped objects    -->
+  <!-- ===================================================== -->
   <xacro:macro name="box_inertia" params="m w h d">
+
+    <!-- Defines mass and inertia properties -->
     <inertial>
+
+      <!-- Object mass (kg) -->
       <mass value="${m}"/>
-      <inertia ixx="${(m/12) * (h*h + d*d)}" ixy="0.0" ixz="0.0"
-               iyy="${(m/12) * (w*w + d*d)}" iyz="0.0"
-               izz="${(m/12) * (w*w + h*h)}"/>
+
+      <!--
+        Inertia matrix of a rectangular box
+
+        m = mass
+        w = width (x)
+        h = height (y)
+        d = depth (z)
+
+        Standard rigid body inertia equations
+      -->
+      <inertia
+        ixx="${(m/12) * (h*h + d*d)}"
+        ixy="0.0"
+        ixz="0.0"
+        iyy="${(m/12) * (w*w + d*d)}"
+        iyz="0.0"
+        izz="${(m/12) * (w*w + h*h)}"/>
     </inertial>
+
   </xacro:macro>
 
+
+  <!-- ===================================================== -->
+  <!-- MACRO: CYLINDER INERTIA                               -->
+  <!-- Reusable inertia calculator for cylindrical objects   -->
+  <!-- ===================================================== -->
   <xacro:macro name="cylinder_inertia" params="m r h">
+
     <inertial>
+
+      <!-- Mass of cylinder -->
       <mass value="${m}"/>
-      <inertia ixx="${(m/12) * (3*r*r + h*h)}" ixy="0" ixz="0"
-               iyy="${(m/12) * (3*r*r + h*h)}" iyz="0"
-               izz="${(m/2) * (r*r)}"/>
+
+      <!--
+        Inertia tensor for a solid cylinder
+
+        m = mass
+        r = radius
+        h = height
+      -->
+      <inertia
+        ixx="${(m/12) * (3*r*r + h*h)}"
+        ixy="0"
+        ixz="0"
+        iyy="${(m/12) * (3*r*r + h*h)}"
+        iyz="0"
+        izz="${(m/2) * (r*r)}"/>
+
     </inertial>
+
   </xacro:macro>
 
+
+  <!-- ===================================================== -->
+  <!-- BASE FOOTPRINT FRAME                                  -->
+  <!-- Ground-projected robot frame                          -->
+  <!-- Common navigation reference frame                     -->
+  <!-- ===================================================== -->
   <link name="base_footprint"/>
 
+
+  <!-- ===================================================== -->
+  <!-- ROBOT MAIN BODY                                       -->
+  <!-- ===================================================== -->
   <link name="base_link">
+
+    <!-- Visual appearance shown in RViz/Gazebo -->
     <visual>
-      <geometry><box size="0.4 0.3 0.1"/></geometry>
-      <material name="blue"><color rgba="0 0 1 1"/></material>
+
+      <!-- Chassis geometry -->
+      <geometry>
+        <box size="0.4 0.3 0.1"/>
+      </geometry>
+
+      <!-- Blue colour -->
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+
     </visual>
+
+    <!-- Collision model used for physics -->
     <collision>
-      <geometry><box size="0.4 0.3 0.1"/></geometry>
+      <geometry>
+        <box size="0.4 0.3 0.1"/>
+      </geometry>
     </collision>
-    <xacro:box_inertia m="5.0" w="0.4" h="0.3" d="0.1"/>
+
+    <!-- Add physical mass and inertia -->
+    <xacro:box_inertia
+      m="5.0"
+      w="0.4"
+      h="0.3"
+      d="0.1"/>
+
   </link>
 
+
+  <!-- ===================================================== -->
+  <!-- FIXED JOINT: base_footprint → base_link               -->
+  <!-- ===================================================== -->
   <joint name="base_joint" type="fixed">
+
+    <!-- Parent frame -->
     <parent link="base_footprint"/>
+
+    <!-- Child frame -->
     <child link="base_link"/>
+
+    <!--
+      Lift chassis 10 cm above ground
+    -->
     <origin xyz="0 0 0.1" rpy="0 0 0"/>
+
   </joint>
 
+
+  <!-- ===================================================== -->
+  <!-- MACRO: WHEEL                                          -->
+  <!-- Creates left or right wheel                           -->
+  <!-- ===================================================== -->
   <xacro:macro name="wheel" params="prefix y_offset">
+
+    <!-- Wheel link -->
     <link name="${prefix}_wheel">
+
+      <!-- Visual representation -->
       <visual>
-        <geometry><cylinder radius="0.1" length="0.05"/></geometry>
-        <material name="black"><color rgba="0 0 0 1"/></material>
+
+        <geometry>
+          <cylinder radius="0.1" length="0.05"/>
+        </geometry>
+
+        <!-- Black wheel colour -->
+        <material name="black">
+          <color rgba="0 0 0 1"/>
+        </material>
+
       </visual>
+
+      <!-- Collision geometry -->
       <collision>
-        <geometry><cylinder radius="0.1" length="0.05"/></geometry>
+        <geometry>
+          <cylinder radius="0.1" length="0.05"/>
+        </geometry>
       </collision>
-      <xacro:cylinder_inertia m="1.0" r="0.1" h="0.05"/>
+
+      <!-- Physical properties -->
+      <xacro:cylinder_inertia
+        m="1.0"
+        r="0.1"
+        h="0.05"/>
+
     </link>
+
+
+    <!-- Wheel rotational joint -->
     <joint name="${prefix}_wheel_joint" type="continuous">
+
+      <!-- Wheel attached to chassis -->
       <parent link="base_link"/>
+
+      <!-- Wheel link -->
       <child link="${prefix}_wheel"/>
-      <origin xyz="0.1 ${y_offset} -0.05" rpy="1.5708 0 0"/>
+
+      <!--
+        x = forward offset
+        y = left/right offset
+        z = wheel centre below chassis
+      -->
+      <origin
+        xyz="0.1 ${y_offset} -0.05"
+        rpy="1.5708 0 0"/>
+
+      <!-- Rotation axis -->
       <axis xyz="0 0 1"/>
+
     </joint>
+
   </xacro:macro>
 
-  <xacro:wheel prefix="left" y_offset="0.175"/>
-  <xacro:wheel prefix="right" y_offset="-0.175"/>
 
+  <!-- Create left wheel -->
+  <xacro:wheel
+    prefix="left"
+    y_offset="0.175"/>
+
+  <!-- Create right wheel -->
+  <xacro:wheel
+    prefix="right"
+    y_offset="-0.175"/>
+
+
+  <!-- ===================================================== -->
+  <!-- CASTER WHEEL                                          -->
+  <!-- Passive support wheel                                 -->
+  <!-- ===================================================== -->
   <link name="caster_wheel">
+
+    <!-- Visual sphere -->
     <visual>
-      <geometry><sphere radius="0.05"/></geometry>
+      <geometry>
+        <sphere radius="0.05"/>
+      </geometry>
     </visual>
+
+    <!-- Collision sphere -->
     <collision>
-      <geometry><sphere radius="0.05"/></geometry>
+      <geometry>
+        <sphere radius="0.05"/>
+      </geometry>
     </collision>
+
+    <!-- Simplified inertia -->
     <inertial>
-        <mass value="0.1"/>
-        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+
+      <mass value="0.1"/>
+
+      <inertia
+        ixx="0.0001"
+        ixy="0"
+        ixz="0"
+        iyy="0.0001"
+        iyz="0"
+        izz="0.0001"/>
+
     </inertial>
+
   </link>
 
+
+  <!-- Fixed caster wheel -->
   <joint name="caster_joint" type="fixed">
+
     <parent link="base_link"/>
     <child link="caster_wheel"/>
+
+    <!-- Positioned at rear of robot -->
     <origin xyz="-0.15 0 -0.05" rpy="0 0 0"/>
+
   </joint>
 
+
+  <!-- ===================================================== -->
+  <!-- LIDAR MOUNT FRAME                                     -->
+  <!-- ===================================================== -->
   <link name="laser_frame">
+
+    <!-- Visual -->
     <visual>
-      <geometry><cylinder radius="0.05" length="0.04"/></geometry>
-      <material name="red"><color rgba="1 0 0 1"/></material>
+
+      <geometry>
+        <cylinder radius="0.05" length="0.04"/>
+      </geometry>
+
+      <!-- Red colour -->
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+
     </visual>
+
+    <!-- Collision -->
     <collision>
-      <geometry><cylinder radius="0.05" length="0.04"/></geometry>
+      <geometry>
+        <cylinder radius="0.05" length="0.04"/>
+      </geometry>
     </collision>
-    <xacro:cylinder_inertia m="0.1" r="0.05" h="0.04"/>
+
+    <!-- Physical properties -->
+    <xacro:cylinder_inertia
+      m="0.1"
+      r="0.05"
+      h="0.04"/>
+
   </link>
 
+
+  <!-- Attach lidar to robot -->
   <joint name="laser_joint" type="fixed">
+
     <parent link="base_link"/>
     <child link="laser_frame"/>
+
+    <!-- Mounted at front-top -->
     <origin xyz="0.1 0 0.05" rpy="0 0 0"/>
+
   </joint>
 
+
+  <!-- ===================================================== -->
+  <!-- GAZEBO / GZ SIM PLUGINS                               -->
+  <!-- ===================================================== -->
   <gazebo>
-    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+
+    <!-- Enable sensor simulation -->
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+
+      <!-- Rendering engine -->
       <render_engine>ogre2</render_engine>
+
     </plugin>
-    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+
+
+    <!-- Differential drive controller -->
+    <plugin
+      filename="gz-sim-diff-drive-system"
+      name="gz::sim::systems::DiffDrive">
+
+      <!-- Left wheel joint -->
       <left_joint>left_wheel_joint</left_joint>
+
+      <!-- Right wheel joint -->
       <right_joint>right_wheel_joint</right_joint>
+
+      <!-- Distance between wheels -->
       <wheel_separation>0.35</wheel_separation>
+
+      <!-- Wheel radius -->
       <wheel_radius>0.1</wheel_radius>
+
+      <!-- Velocity command topic -->
       <topic>cmd_vel</topic>
+
+      <!-- Odometry topic -->
       <odom_topic>odom</odom_topic>
+
+      <!-- Odometry frame -->
       <frame_id>odom</frame_id>
+
+      <!-- Robot base frame -->
       <child_frame_id>base_footprint</child_frame_id>
+
     </plugin>
-    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+
+
+    <!-- Publishes wheel joint states -->
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+
       <topic>joint_states</topic>
+
       <joint_name>left_wheel_joint</joint_name>
       <joint_name>right_wheel_joint</joint_name>
+
     </plugin>
+
   </gazebo>
 
+
+  <!-- ===================================================== -->
+  <!-- GPU LIDAR SENSOR                                      -->
+  <!-- ===================================================== -->
   <gazebo reference="laser_frame">
+
+    <!-- Sensor attached to laser_frame -->
     <sensor name="gpu_lidar" type="gpu_lidar">
+
+      <!-- Sensor pose relative to laser_frame -->
       <pose>0 0 0 0 0 0</pose>
+
+      <!-- ROS/Gazebo topic -->
       <topic>scan</topic>
+
+      <!-- Frequency (Hz) -->
       <update_rate>10</update_rate>
+
       <ray>
+
+        <!-- Scanning configuration -->
         <scan>
+
           <horizontal>
+
+            <!-- Number of beams -->
             <samples>640</samples>
+
+            <!-- Angular resolution multiplier -->
             <resolution>1</resolution>
+
+            <!-- Start angle (-180°) -->
             <min_angle>-3.14159</min_angle>
+
+            <!-- End angle (+180°) -->
             <max_angle>3.14159</max_angle>
+
           </horizontal>
+
         </scan>
+
+        <!-- Detection range settings -->
         <range>
+
+          <!-- Minimum measurable distance -->
           <min>0.08</min>
+
+          <!-- Maximum measurable distance -->
           <max>10.0</max>
+
+          <!-- Distance resolution -->
           <resolution>0.01</resolution>
+
         </range>
+
       </ray>
+
+      <!-- Always active -->
       <always_on>1</always_on>
+
+      <!-- Display rays in Gazebo -->
       <visualize>true</visualize>
+
     </sensor>
+
   </gazebo>
 
 </robot>
