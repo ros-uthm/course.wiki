@@ -8185,21 +8185,21 @@ which adds:
 
 ---
 
-> ## 🌐 Interactive Learning Resource
->
+## 🌐 Interactive Learning Resource
+
 Enhance your understanding of **Chapter 5** through an interactive learning experience that supports self-paced study, revision, and active engagement with ROS 2 concepts.
->
-> 🔗 **Access the Interactive Lecture Notes:**  
-> https://sites.google.com/uthm.edu.my/ros2chapter5/full-page-embed
->
-> ### Features
-> - ✅ Interactive lecture notes
-> - ✅ Visual explanations and illustrations
-> - ✅ Embedded learning activities
-> - ✅ Chapter summaries and key concepts
-> - ✅ Self-assessment and knowledge checks
-> - ✅ Mobile and desktop-friendly access
->
-> This resource complements the **ROS 2 UTHM Course Wiki – Chapter 5** and provides an engaging environment for students to explore, review, and reinforce the concepts covered in this chapter.
->
-> 💡 **Recommended:** Use this resource before class for preparation, during class for active learning, and after class for revision and assessment preparation.
+
+🔗 **Access the Interactive Lecture Notes:**  
+ https://sites.google.com/uthm.edu.my/ros2chapter5/full-page-embed
+
+ ### Features
+ - ✅ Interactive lecture notes
+ - ✅ Visual explanations and illustrations
+ - ✅ Embedded learning activities
+ - ✅ Chapter summaries and key concepts
+ - ✅ Self-assessment and knowledge checks
+ - ✅ Mobile and desktop-friendly access
+
+This resource complements the **ROS 2 UTHM Course Wiki – Chapter 5** and provides an engaging environment for students to explore, review, and reinforce the concepts covered in this chapter.
+
+ 💡 **Recommended:** Use this resource before class for preparation, during class for active learning, and after class for revision and assessment preparation.
