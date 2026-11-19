@@ -10190,105 +10190,11 @@ Navigate
      ↓
 Interact with Environment
 ```
-
----
-
-## Looking Ahead to Chapter 6
-
-In this chapter, students learned how robots:
-
-```text
-Perceive
-     ↓
-Localize
-     ↓
-Plan
-     ↓
-Navigate
-```
-
-The next chapter introduces a new challenge:
-
-```text
-How can robots interact with objects?
-```
-
-To answer this question, students will learn:
-
-- Manipulator fundamentals
-- Robot arms
-- End-effectors
-- Motion planning
-- Collision checking
-- Pick-and-place operations
-
-using:
-
-```text
-MoveIt 2
-```
-
-the ROS 2 manipulation framework.
-
----
-
-## Course Progression
-
-The overall learning journey of this course can be summarized as:
-
-```text
-Chapter 4
-Robot Modelling & Simulation
-
-           ↓
-
-Chapter 5
-Autonomous Navigation
-
-           ↓
-
-Chapter 6
-Robot Manipulation with MoveIt 2
-
-           ↓
-
-Chapter 7
-Mobile Manipulator Systems
-
-           ↓
-
-Chapter 8
-Robocon 2027 Capstone Project
-Autonomous Mobile Manipulator
-```
-
----
-
-## Preparing for the Future
-
-By completing Chapters 4 and 5, students can already develop robots capable of:
-
-✅ Mapping
-
-✅ Localization
-
-✅ Path Planning
-
-✅ Obstacle Avoidance
-
-✅ Autonomous Navigation
-
-✅ Waypoint Missions
-
-The next step is to extend these capabilities with manipulation.
-
-Once navigation and manipulation are combined, robots become capable of performing meaningful physical tasks in the real world.
-
 ---
 
 ## Chapter Summary
 
-In Chapter 5, students learned how autonomous robots navigate within an environment using the Navigation2 (Nav2) framework.
+In Chapter 5, students learned how to navigate autonomous robots in an environment using the Navigation2 (Nav2) framework.
 
 The chapter covered:
 
