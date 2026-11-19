@@ -7867,7 +7867,7 @@ The robot avoids the obstacle while continuing toward the goal.
 
 ---
 
-# Recovery Behaviours
+# Recovery Behaviors
 
 Sometimes navigation fails.
 
@@ -7877,7 +7877,7 @@ Examples:
 - Localization failure
 - Robot trapped
 
-Nav2 uses recovery behaviours.
+Nav2 uses recovery behaviors.
 
 ---
 
@@ -8034,7 +8034,7 @@ This diagram represents one of the most important concepts in autonomous navigat
 
 # Troubleshooting Navigation Systems
 
-When troubleshooting Nav2, it is useful to analyse the workflow systematically.
+When troubleshooting Nav2, it is useful to analyze the workflow systematically.
 
 ---
 
@@ -8147,34 +8147,6 @@ which adds:
 - Motion planning
 - Grippers
 - Pick-and-place operations
-
-The learning progression becomes:
-
-```text
-Chapter 4
-Build the Robot
-
-       ↓
-
-Chapter 5
-Robot Navigates
-
-       ↓
-
-Chapter 6
-Robot Manipulates
-
-       ↓
-
-Chapter 7
-Mobile Manipulator
-
-       ↓
-
-Chapter 8
-Robocon 2027
-Autonomous Object Transport Robot
-```
 
 ---
 
