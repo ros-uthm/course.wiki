@@ -17,14 +17,12 @@
 
 Upon completion of this laboratory activity, students should be able to:
 
-1. Explain the architecture of the Navigation2 (Nav2) framework.
-2. Generate a map using SLAM Toolbox.
-3. Save and load occupancy grid maps.
-4. Perform robot localization using AMCL.
-5. Configure and launch the Nav2 stack.
-6. Send navigation goals through RViz2.
-7. Execute autonomous waypoint navigation.
-8. Analyse navigation performance and identify common issues.
+1. Create and manage a dedicated ROS 2 navigation workspace.
+2. Launch a simulated mobile robot platform.
+3. Generate an occupancy grid map using SLAM Toolbox.
+4. Perform localization using AMCL.
+5. Execute autonomous navigation using Nav2.
+6. Explain the functions of major Nav2 servers.
 
 ---
 
@@ -33,7 +31,7 @@ Upon completion of this laboratory activity, students should be able to:
 | Domain | Description | Marks | Weight |
 |----------|----------|----------|----------|
 | P4 | Perform autonomous navigation tasks | 10 | 5% |
-| C4 | Analyse and explain navigation concepts | 4 | 2% |
+| C4 | Answers to all questions | 4 | 2% |
 | A3 | Documentation and professional practice | 4 | 2% |
 | **Total** | | **18** | **9%** |
 
@@ -41,371 +39,428 @@ Upon completion of this laboratory activity, students should be able to:
 
 # Background
 
-In Lab Activity 4, students controlled a differential-drive robot manually using keyboard teleoperation.
-
-In this activity, the robot will navigate autonomously using Nav2.
-
-The navigation workflow is illustrated below:
-
-```text
-LiDAR
-   ↓
-SLAM
-   ↓
-Map Generation
-   ↓
-Localization (AMCL)
-   ↓
-Nav2
-   ↓
-Path Planning
-   ↓
-Obstacle Avoidance
-   ↓
-Goal Reached
-```
-
-Navigation allows a robot to travel safely between locations without direct human control.
+Autonomous navigation is a key capability of modern mobile robots. In this laboratory activity, students will explore the Navigation2 (Nav2) framework in ROS 2. Using a pre-configured mobile robot platform, students will generate maps using SLAM Toolbox, perform localisation using AMCL, and execute autonomous navigation tasks. Students will also investigate the architecture of Nav2 and identify the responsibilities of key navigation servers.
 
 ---
 
-# Part A: Understanding the Navigation Stack
+# Part A: Navigation Workspace Setup
 
-## Step A1: Launch the Simulation
+## Step A1: Create a New Workspace
 
-Launch the robot and Gazebo environment.
+Create a dedicated overlay workspace for Lab Activity 5.
 
 ```bash
-ros2 launch <package_name> gazebo.launch.py
+mkdir -p ~/lab5_ws/src
+cd ~/lab5_ws/src
 ```
 
 ---
 
-## Step A2: Observe Available Topics
+## Step A2: Download Required Packages
 
-List active ROS topics.
+Download only the required packages using Git sparse checkout.
 
 ```bash
-ros2 topic list
+git clone --filter=blob:none --sparse \
+https://github.com/mfauziuthm/Mastering-ROS-2-for-Robotics-Programming.git
+
+cd Mastering-ROS-2-for-Robotics-Programming
+
+git sparse-checkout init --cone
+
+git sparse-checkout set \
+Chapter08/rosbot_description \
+Chapter08/rosbot_nav2_bringup
 ```
 
-Identify the following topics:
+---
+
+## Step A3: Copy the Packages into the Workspace
+
+```bash
+cp -r Chapter08/rosbot_description ~/lab5_ws/src/
+
+cp -r Chapter08/rosbot_nav2_bringup ~/lab5_ws/src/
+```
+
+---
+
+## Step A4: Remove the Temporary Repository
+
+```bash
+cd ~/lab5_ws/src
+
+rm -rf Mastering-ROS-2-for-Robotics-Programming
+```
+
+---
+
+## Step A5: Install Dependencies and Build
+
+```bash
+cd ~/lab5_ws
+
+rosdep install --from-paths src \
+  --ignore-src -r -y
+
+colcon build --symlink-install
+```
+
+---
+
+## Step A6: Source the Workspace
+
+```bash
+source /opt/ros/jazzy/setup.bash
+
+source ~/lab5_ws/install/setup.bash
+```
+
+---
+
+## Step A7: Verify the Packages
+
+```bash
+ros2 pkg list | grep rosbot
+```
+
+Expected output:
 
 ```text
-/cmd_vel
-/scan
-/tf
-/odom
+rosbot_description
+rosbot_nav2_bringup
 ```
 
 ---
 
 ### Task A1
 
-Complete the table.
-
-| Topic | Purpose |
-|---------|---------|
-| /scan | |
-| /odom | |
-| /tf | |
-| /cmd_vel | |
+Capture a screenshot showing the successful detection of both packages.
 
 ---
 
-### Question A
+# Part B: Verifying Navigation Prerequisites
 
-Explain the role of LiDAR in autonomous navigation.
+## Step B1: Launch the Robot Simulation
 
-Answer:
-
----
-
-# Part B: Mapping Using SLAM Toolbox
-
-## Step B1: Launch SLAM Toolbox
+Open a new terminal and source the workspace.
 
 ```bash
-ros2 launch <package_name> slam.launch.py
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 launch rosbot_description gazebo.launch.py
 ```
 
 ---
 
-## Step B2: Teleoperate the Robot
+## Step B2: Verify Available Topics
 
-Drive the robot around the environment.
+Open another terminal.
 
 ```bash
-ros2 run teleop_twist_keyboard teleop_twist_keyboard
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 topic list
+```
+
+Verify the availability of topics such as:
+
+```text
+/scan
+/cmd_vel
+/tf
+/tf_static
 ```
 
 ---
 
-## Step B3: Observe Map Creation
+## Step B3: Verify the TF Tree
 
-Open RViz2 and monitor the generated map.
+```bash
+ros2 run tf2_tools view_frames
+```
+
+Open the generated `frames.pdf` file and inspect the TF tree.
+
+Expected structure:
+
+```text
+odom
+ └── base_link
+      └── lidar
+```
 
 ---
 
 ### Task B1
 
-Insert a screenshot showing:
-
-- Robot
-- LiDAR scan
-- Generated map
+Insert a screenshot of the TF tree.
 
 ---
 
-### Question B
+### Question B1
 
-Why must the robot explore different areas during mapping?
-
-Answer:
+Why are TF transforms important for mobile robot navigation?
 
 ---
 
-# Part C: Saving the Map
+### Question B2
 
-## Step C1: Save the Generated Map
+What information does the `/scan` topic provide to the navigation stack?
+
+---
+
+# Part C: Mapping with SLAM Toolbox
+
+## Step C1: Launch SLAM Toolbox
+
+Open a new terminal.
 
 ```bash
-ros2 run nav2_map_server map_saver_cli -f my_map
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 launch rosbot_nav2_bringup slam.launch.py
 ```
 
 ---
 
-## Step C2: Verify Saved Files
+## Step C2: Teleoperate the Robot
 
-Confirm that:
+Open another terminal.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
+
+Drive the robot around the environment to build a map.
+
+---
+
+## Step C3: Observe the Generated Map
+
+Monitor the following in RViz2:
+
+- Laser scan
+- Robot pose
+- Occupancy grid map
+
+Continue teleoperation until most of the environment has been explored.
+
+---
+
+### Task C1
+
+Insert a screenshot showing:
+
+- Robot model
+- Laser scan
+- Occupancy grid map
+
+---
+
+### Question C1
+
+Why should the robot explore as much of the environment as possible during mapping?
+
+---
+
+# Part D: Saving the Map
+
+## Step D1: Save the Generated Map
+
+Open a new terminal.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 run nav2_map_server map_saver_cli \
+-f my_map
+```
+
+---
+
+## Step D2: Verify Saved Files
+
+```bash
+ls
+```
+
+Expected files:
 
 ```text
 my_map.pgm
 my_map.yaml
 ```
 
-have been created.
-
 ---
 
-### Task C1
+### Task D1
 
 Insert a screenshot showing the saved map files.
 
 ---
 
-### Question C
+### Question D1
 
-What information is stored inside an occupancy grid map?
-
-Answer:
+What information is stored in an occupancy grid map?
 
 ---
 
-# Part D: Localization with AMCL
+# Part E: Robot Localisation using AMCL
 
-## Step D1: Launch Localization
+## Step E1: Launch Localisation
+
+Open a new terminal.
 
 ```bash
-ros2 launch <package_name> localization.launch.py
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 launch rosbot_nav2_bringup localization.launch.py
 ```
 
 ---
 
-## Step D2: Set Initial Pose
+## Step E2: Initialise Robot Pose
 
-Using RViz2:
+In RViz2:
 
-```text
-2D Pose Estimate
-```
+1. Select **2D Pose Estimate**.
+2. Click on the map.
+3. Drag to indicate the robot's heading.
 
-select the robot's approximate starting position.
-
----
-
-## Step D3: Verify Localization
-
-Observe:
-
-```text
-Particle Cloud
-```
-
-converging around the robot.
-
----
-
-### Task D1
-
-Insert a screenshot showing localization using AMCL.
-
----
-
-### Question D
-
-What is the purpose of AMCL?
-
-Answer:
-
----
-
-# Part E: Autonomous Goal Navigation
-
-## Step E1: Launch Nav2
-
-```bash
-ros2 launch <package_name> navigation.launch.py
-```
-
----
-
-## Step E2: Send Navigation Goal
-
-Using RViz2:
-
-```text
-Nav2 Goal
-```
-
-send a target destination.
-
-Observe:
-
-- Planned path
-- Robot movement
-- Obstacle avoidance
+Observe the particle cloud converge around the robot location.
 
 ---
 
 ### Task E1
 
-Insert a screenshot showing:
-
-- Global path
-- Local path
-- Goal destination
+Insert a screenshot showing successful localization using AMCL.
 
 ---
 
-### Question E
+### Question E1
 
-What is the difference between global planning and local planning?
-
-Answer:
+What is the purpose of AMCL in the navigation stack?
 
 ---
 
-# Part F: Waypoint Navigation Challenge
+### Question E2
 
-## Step F1: Mission Assignment
+Why is the initial robot pose required by AMCL?
 
-Navigate through the following sequence:
+---
 
-```text
-Start Position
-      ↓
-Waypoint A
-      ↓
-Waypoint B
-      ↓
-Waypoint C
-      ↓
-Home Position
+# Part F: Autonomous Navigation with Nav2
+
+## Step F1: Launch the Navigation Stack
+
+Open a new terminal.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/lab5_ws/install/setup.bash
+
+ros2 launch rosbot_nav2_bringup navigation.launch.py
 ```
 
 ---
 
-## Step F2: Execute Mission
+## Step F2: Send a Navigation Goal
 
-Use RViz2 to send navigation goals sequentially.
+In RViz2:
+
+1. Select **Nav2 Goal**.
+2. Click on a desired destination.
+3. Observe the robot navigate autonomously.
+
+---
+
+## Step F3: Observe Navigation Behaviour
+
+Observe:
+
+- Global path generation
+- Local path adjustment
+- Obstacle avoidance
+- Goal completion
 
 ---
 
 ### Task F1
 
-Record mission completion evidence.
+Insert a screenshot showing:
 
-| Waypoint | Successful (Yes / No) |
-|-----------|-----------|
-| A | |
-| B | |
-| C | |
-| Home | |
+- Robot position
+- Goal position
+- Global path
+- Local path
 
 ---
 
-### Task F2
+### Question F1
 
-Insert screenshots showing successful waypoint navigation.
-
----
-
-### Question F
-
-Why is localization important before sending navigation goals?
-
-Answer:
+What is the difference between global planning and local planning?
 
 ---
 
-# Navigation Architecture
+### Question F2
 
-Students should understand the following architecture:
+How does the robot avoid obstacles while navigating?
+
+---
+
+# Part G: Understanding the Nav2 Architecture
+
+Read the following Nav2 documentation pages:
+
+- Navigation Servers
+- Nav2 Architecture Overview
+
+---
+
+## Step G1: Identify Major Nav2 Components
+
+Identify the functions of the following servers:
 
 ```text
-Map
-  ↓
-AMCL
-  ↓
-Nav2
-  ↓
-Path Planning
-  ↓
-cmd_vel
-  ↓
-Differential Drive Plugin
-  ↓
-Robot Motion
+planner_server
+controller_server
+behavior_server
+bt_navigator
 ```
 
 ---
 
-# Self-Directed Troubleshooting
+### Task G1
 
-If navigation does not function correctly, investigate:
+Complete the following table.
 
-### Robot Does Not Move
+| Server | Function |
+|----------|----------|
+| planner_server | |
+| controller_server | |
+| behavior_server | |
+| bt_navigator | |
 
-Possible causes:
+---
 
-- Nav2 not running
-- Goal not sent
-- Missing cmd_vel subscriber
+### Question G1
 
-### Robot Cannot Localize
+Which server is responsible for generating velocity commands for the robot?
 
-Possible causes:
+---
 
-- Incorrect initial pose
-- Poor map quality
-- Missing TF frames
+### Question G2
 
-### Planner Fails
-
-Possible causes:
-
-- Goal inside obstacle
-- Costmap errors
-- Incomplete map
-
-Students are encouraged to consult:
-
-- ROS 2 Documentation
-- Nav2 Documentation
-- ROS Index
-- GitHub Discussions
-- AI-assisted learning tools
+Which server is responsible for computing the global path from the robot to the goal?
 
 ---
 
@@ -415,28 +470,20 @@ Students are encouraged to consult:
 
 | Criteria | Marks |
 |----------|---------|
-| Launch simulation environment successfully | 1 |
-| Generate map using SLAM Toolbox | 2 |
-| Save occupancy grid map | 1 |
-| Configure localization using AMCL | 2 |
-| Launch Nav2 successfully | 1 |
-| Send navigation goals using RViz2 | 1 |
-| Complete waypoint mission | 2 |
+| Workspace setup verification | 1 |
+| TF tree screenshot | 1 |
+| SLAM mapping screenshot | 2 |
+| Saved map screenshot | 1 |
+| AMCL localisation screenshot | 2 |
+| Autonomous navigation screenshot | 2 |
+| Completed Nav2 server table | 1 |
 | **Total** | **10** |
 
 ---
 
 ## C4: Analysis and Understanding (4 Marks)
 
-Suggested oral questions:
-
-1. What is the purpose of SLAM?
-2. What is the difference between mapping and localization?
-3. Why does Nav2 require a map?
-4. What is AMCL?
-5. Explain the purpose of a costmap.
-6. How does Nav2 ultimately move the robot?
-7. What is the difference between global and local planning?
+Answers to all reflection questions.
 
 ### Rubric
 
@@ -467,13 +514,8 @@ Suggested oral questions:
 Submit a single PDF report containing:
 
 1. Student information.
-2. Screenshot of generated map.
-3. Screenshot of saved map files.
-4. Screenshot of AMCL localization.
-5. Screenshot of successful navigation goal.
-6. Screenshot of waypoint mission.
-7. Answers to all questions.
-8. Reflection on navigation performance.
+2. P4: Practical Skills
+3. C4: Analysis and Understanding.
 
 ## Naming Convention
 
