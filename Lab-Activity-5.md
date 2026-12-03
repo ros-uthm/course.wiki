@@ -222,7 +222,7 @@ Open a new terminal.
 source /opt/ros/jazzy/setup.bash
 source ~/lab5_ws/install/setup.bash
 
-ros2 launch rosbot_nav2_bringup slam.launch.py
+ros2 launch rosbot_nav2_bringup slam_nav2.launch.py
 ```
 
 ---
