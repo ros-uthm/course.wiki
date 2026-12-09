@@ -247,4 +247,3 @@ Submit a single PDF report named **`Lab6_<MatricNo>.pdf`** containing:
 2. **Part A–E Results:** Clearly labeled screenshots for Tasks **A1, B1, C1, D1, and E1**.
 3. **Source Code:** Complete, commented `pick_and_place_node.py` script.
 4. **C4 Analysis:** Detailed technical answers to **Analysis Questions A–E**.
-5. **Reflection:** Brief summary of planning failures encountered during the lab and how they were resolved.
