@@ -94,7 +94,7 @@ Kinematics models the geometric relationship between joint motion and end-effect
 ![Planning Scene and ACM](https://github.com/ros-uthm/course/blob/main/Figure3.jpeg)
 > **Figure 3: Planning Scene Monitor, Primitive Collision Geometry & Allowed Collision Matrix (ACM)** 
 
-3. **Motion Planning (OMPL) & Trajectories:** MoveIt 2 relies on the **Open Motion Planning Library (OMPL)**—using sampling-based algorithms such as **RRT** (Rapidly-Exploring Random Trees) and **PRM** (Probabilistic Roadmaps)—to compute collision-free paths.
+3. **Motion Planning & Trajectories:** MoveIt 2 relies on the **Open Motion Planning Library (OMPL)**—using sampling-based algorithms such as **RRT** (Rapidly-Exploring Random Trees) and **PRM** (Probabilistic Roadmaps)—to compute collision-free paths.
    * **Joint-Space Planning:** Interpolates directly between start and goal joint configurations; fast and ideal for large transit motions.
    * **Cartesian Planning:** Constrains the end-effector to follow a straight line in $(X, Y, Z)$ space; essential for precise vertical approaches and lifts during grasping.
    * **Trajectory Generation:** Converts a geometric path into a time-parameterized **trajectory** containing joint positions, velocities, and accelerations at discrete timestamps.
