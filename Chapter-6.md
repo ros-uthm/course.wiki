@@ -152,3 +152,15 @@ A complete pick-and-place task integrates kinematics, Planning Scene updates, an
 3. Why does MoveIt 2 use simplified primitive shapes (boxes/cylinders) instead of high-resolution CAD meshes for collision checking?
 4. What is the purpose of attaching and detaching an object in the Planning Scene during a pick-and-place sequence?
 5. Explain the division of responsibility between `move_group` and `ros2_control` when executing a trajectory.
+
+## 🌐 Interactive Learning Resource
+
+Enhance your understanding of Chapter 6 through an interactive learning experience that supports self-paced study, revision, and active engagement with MoveIt 2 and robot manipulation concepts.
+
+### 🔗 Access the Interactive Lecture Notes
+
+https://sites.google.com/uthm.edu.my/chapter6interactivelecturenote/full-page-embed
+
+This resource complements the **ROS 2 UTHM Course Wiki – Chapter 6: Robot Manipulation** and provides an engaging environment for students to explore, review, and reinforce fundamental concepts in robot manipulation, including kinematics, motion planning, inverse kinematics, collision checking, path execution, and MoveIt 2 integration.
+
+💡 **Recommended:** Use this resource before class for preparation, during class for active learning, and after class for revision and assessment preparation.
