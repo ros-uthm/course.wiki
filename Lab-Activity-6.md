@@ -243,7 +243,7 @@ Assessed through written answers to **Analysis Questions A–E**.
 
 ### Submission Checklist
 Submit a single PDF report named **`Lab6_<MatricNo>.pdf`** containing:
-1. **Cover Page:** Course code (`BEE41603`), Lab title, student name, matric number, and section.
+1. **Cover Page:** 
 2. **Part A–E Results:** Clearly labeled screenshots for Tasks **A1, B1, C1, D1, and E1**.
 3. **Source Code:** Complete, commented `pick_and_place_node.py` script.
 4. **C4 Analysis:** Detailed technical answers to **Analysis Questions A–E**.
